@@ -15,7 +15,7 @@ Aplicación Android nativa (2D, offline-first y ligera) para levantar medidas de
    git clone https://github.com/anonimous908/PlanoFacil.git
    ```
 2. Abrir la carpeta en **Android Studio** (con JDK 11+ y Android SDK 37 instalados).
-3. Esperar a que sincronice Gradle y ejecutar el módulo `app` en un emulador o dispositivo físico.
+3. Esperar a que sincronice Gradle (el repositorio inicia con el esqueleto base de Gradle; el código ejecutable del módulo `app` se integra en los siguientes PRs).
 
 ## Comandos útiles
 ```bash
