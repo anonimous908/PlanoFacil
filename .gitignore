@@ -1,0 +1,17 @@
+*.iml
+.gradle
+.kotlin/
+.commandcode/
+/local.properties
+/.idea/
+.DS_Store
+/build
+app/build/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Mockups de referencia UI (borrar antes de release)
+app/src/main/java/com/ztrene/planofacil/ui/referencias/
+
