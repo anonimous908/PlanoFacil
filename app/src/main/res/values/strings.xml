@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">PlanoFácil</string>
+    <string name="onboarding_tagline">Diseña espacios a medida</string>
+    <string name="onboarding_cta">Empezar</string>
+</resources>
