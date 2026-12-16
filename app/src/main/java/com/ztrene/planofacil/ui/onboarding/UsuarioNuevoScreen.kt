@@ -63,7 +63,19 @@ fun UsuarioNuevoScreen(
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    PlanoBrandMark(modifier = Modifier.size(96.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(MaterialTheme.shapes.extraLarge)
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_logo),
+                            contentDescription = null,
+                            modifier = Modifier.requiredSize(144.dp)
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -95,22 +107,6 @@ fun UsuarioNuevoScreen(
                 Text(text = stringResource(R.string.onboarding_cta))
             }
         }
-    }
-}
-
-@Composable
-private fun PlanoBrandMark(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(MaterialTheme.colorScheme.primary),
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_logo),
-            contentDescription = null,
-            modifier = Modifier.requiredSize(144.dp)
-        )
     }
 }
 
