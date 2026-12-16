@@ -38,8 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
-private val BRAND_MARK_SIZE = 96.dp
-
 @Composable
 fun UsuarioNuevoScreen(
     modifier: Modifier = Modifier,
@@ -68,7 +66,7 @@ fun UsuarioNuevoScreen(
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    PlanoBrandMark(modifier = Modifier.size(BRAND_MARK_SIZE))
+                    PlanoBrandMark(modifier = Modifier.size(96.dp))
 
                     Spacer(modifier = Modifier.height(24.dp))
 
