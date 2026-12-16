@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Version monocromatica nitida para iconos tematicos Material You (Android 13+) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54.8,75 L33,75 L33,33 L75,33 L75,75 L69.1,75"
+        android:strokeWidth="3.0"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M33,52.3 L52.3,52.3 M52.3,33 L52.3,43.1"
+        android:strokeWidth="2.45"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54.8,75 L54.8,60.7"
+        android:strokeWidth="2.65"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M56.05,60.75 A14.3,14.3 0 0,1 60.84,62.04 M63.41,63.58 A14.3,14.3 0 0,1 66.79,67.21 M68.15,69.87 A14.3,14.3 0 0,1 69.07,74.00"
+        android:strokeWidth="2.15"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54.8,73.1 A1.9,1.9 0 1,0 54.8,76.9 A1.9,1.9 0 1,0 54.8,73.1 Z" />
+</vector>
