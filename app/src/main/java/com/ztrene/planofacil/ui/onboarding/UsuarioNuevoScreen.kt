@@ -111,10 +111,28 @@ fun UsuarioNuevoScreen(
 }
 
 @Preview(
-    name = "Bienvenida",
+    name = "Phone chico",
+    showBackground = true,
+    showSystemUi = true,
+    device = "spec:width=360dp,height=640dp,dpi=320"
+)
+@Preview(
+    name = "Phone estándar",
     showBackground = true,
     showSystemUi = true,
     device = "spec:width=411dp,height=915dp,dpi=420"
+)
+@Preview(
+    name = "Landscape",
+    showBackground = true,
+    showSystemUi = true,
+    device = "spec:width=915dp,height=411dp,dpi=420"
+)
+@Preview(
+    name = "Tablet",
+    showBackground = true,
+    showSystemUi = true,
+    device = "spec:width=800dp,height=1280dp,dpi=320"
 )
 @Composable
 private fun UsuarioNuevoPreview() {
