@@ -27,5 +27,4 @@
     <string name="settings_privacy_section">Privacidad y aplicación</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_version">Versión</string>
-    <string name="settings_version_value">v1.0.0</string>
 </resources>
