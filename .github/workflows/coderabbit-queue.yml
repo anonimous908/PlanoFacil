@@ -1,0 +1,33 @@
+name: CodeRabbit review queue
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: coderabbit-review-queue
+  cancel-in-progress: false
+
+jobs:
+  promote-next-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mark oldest draft PR ready for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --state open --draft --base main --limit 100 --json number,createdAt --jq 'sort_by(.createdAt) | .[0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "No draft PRs queued."
+            exit 0
+          fi
+          echo "Marking PR #$pr as ready for review."
+          gh pr ready "$pr"
