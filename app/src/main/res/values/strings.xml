@@ -2,4 +2,30 @@
     <string name="app_name">PlanoFácil</string>
     <string name="onboarding_tagline">Diseña espacios a medida</string>
     <string name="onboarding_cta">Empezar</string>
+
+    <string name="nav_projects">Proyectos</string>
+    <string name="nav_templates">Plantillas</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_account_section">Cuenta</string>
+    <string name="settings_subscription">Suscripción</string>
+    <string name="settings_subscription_free">Gratis</string>
+    <string name="settings_local_backup">Respaldo local</string>
+    <string name="settings_preferences_section">Preferencias</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_light">Claro</string>
+    <string name="settings_appearance_dark">Oscuro</string>
+    <string name="settings_appearance_system">Sistema</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_spanish">Español</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_support_section">Soporte</string>
+    <string name="settings_faq">Preguntas frecuentes</string>
+    <string name="settings_report_bug">Reportar un bug</string>
+    <string name="settings_rate_app">Calificar en Play Store</string>
+    <string name="settings_privacy_section">Privacidad y aplicación</string>
+    <string name="settings_privacy_policy">Política de privacidad</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_version_value">v1.0.0</string>
 </resources>
