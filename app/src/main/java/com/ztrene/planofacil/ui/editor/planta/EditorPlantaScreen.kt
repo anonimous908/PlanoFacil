@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ztrene.planofacil.R
@@ -45,8 +46,8 @@ import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 @Composable
 fun EditorPlantaScreen(
     modifier: Modifier = Modifier,
-    projectTitle: String = "Cocina Sra. López",
-    areaSummary: String = "Piso 7.68 m² · Muros 26.8 m²",
+    projectTitle: String? = null,
+    areaSummary: String? = null,
     onHome: () -> Unit = {},
     onSelectMode: (Int) -> Unit = {},
     onSelectTab: (Int) -> Unit = {},
@@ -56,7 +57,10 @@ fun EditorPlantaScreen(
     onRedo: () -> Unit = {},
     onCenter: () -> Unit = {}
 ) {
-    var unitLabel by rememberSaveable { mutableStateOf("cm") }
+    val title = projectTitle ?: stringResource(R.string.sample_project_title)
+    val area = areaSummary ?: stringResource(R.string.sample_project_area_summary)
+    var useMeters by rememberSaveable { mutableStateOf(false) }
+    val unitLabel = stringResource(if (useMeters) R.string.unit_m else R.string.unit_cm)
     var snap90 by rememberSaveable { mutableStateOf(true) }
     var showClearances by rememberSaveable { mutableStateOf(true) }
 
@@ -65,12 +69,12 @@ fun EditorPlantaScreen(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         topBar = {
             EditorTopBar(
-                projectTitle = projectTitle,
+                projectTitle = title,
                 unitLabel = unitLabel,
                 activeModeIndex = 0,
                 onHomeClick = onHome,
                 onSelectMode = onSelectMode,
-                onToggleUnit = { unitLabel = if (unitLabel == "cm") "m" else "cm" }
+                onToggleUnit = { useMeters = !useMeters }
             )
         },
         bottomBar = {
@@ -85,7 +89,7 @@ fun EditorPlantaScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.preview_planta_2d),
-                contentDescription = "Vista previa de Planta 2D",
+                contentDescription = stringResource(R.string.editor_preview_planta_description),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -104,10 +108,10 @@ fun EditorPlantaScreen(
                 FilterChip(
                     selected = showClearances,
                     onClick = { showClearances = !showClearances },
-                    label = { Text(if (showClearances) "Holguras ON" else "Holguras OFF") }
+                    label = { Text(stringResource(if (showClearances) R.string.editor_clearances_on else R.string.editor_clearances_off)) }
                 )
                 StatusPill(
-                    text = areaSummary,
+                    text = area,
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -128,18 +132,18 @@ fun EditorPlantaScreen(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 ) {
                     IconButton(onClick = onUndo) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Deshacer", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.editor_undo), tint = MaterialTheme.colorScheme.onSurface)
                     }
                     IconButton(onClick = onRedo) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Rehacer", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.editor_redo), tint = MaterialTheme.colorScheme.onSurface)
                     }
                     IconButton(onClick = onCenter) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Centrar vista", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.editor_center), tint = MaterialTheme.colorScheme.onSurface)
                     }
                     IconButton(onClick = { snap90 = !snap90 }) {
                         Icon(
                             Icons.Default.Lock,
-                            contentDescription = if (snap90) "Bloqueo 90° activo" else "Bloqueo 90° inactivo",
+                            contentDescription = stringResource(if (snap90) R.string.editor_snap_on else R.string.editor_snap_off),
                             tint = if (snap90) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                         )
                     }
@@ -155,7 +159,7 @@ fun EditorPlantaScreen(
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Agregar módulo")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.editor_add_module))
             }
         }
     }

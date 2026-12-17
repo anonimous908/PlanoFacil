@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,15 +46,19 @@ import com.ztrene.planofacil.ui.editor.chrome.EditorBottomBar
 import com.ztrene.planofacil.ui.editor.chrome.EditorTopBar
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
-private val WallTabs = listOf("Muro Norte", "Muro Oeste")
-private val DimensionTargets = listOf("Ancho", "Alto", "Despeje")
+private val WallTabs = listOf(R.string.editor_wall_north, R.string.editor_wall_west)
+private val DimensionTargets = listOf(
+    R.string.editor_dimension_width,
+    R.string.editor_dimension_height,
+    R.string.editor_dimension_clearance
+)
 
 @Composable
 fun Alzado2DScreen(
     modifier: Modifier = Modifier,
-    projectTitle: String = "Cocina Sra. López",
-    selectedModuleTitle: String = "Alacena superior",
-    selectedModuleMeasure: String = "80 × 70 cm",
+    projectTitle: String? = null,
+    selectedModuleTitle: String? = null,
+    selectedModuleMeasure: String? = null,
     onHome: () -> Unit = {},
     onSelectMode: (Int) -> Unit = {},
     onSelectTab: (Int) -> Unit = {},
@@ -62,7 +67,11 @@ fun Alzado2DScreen(
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {}
 ) {
-    var unitLabel by rememberSaveable { mutableStateOf("cm") }
+    val title = projectTitle ?: stringResource(R.string.sample_project_title)
+    val moduleTitle = selectedModuleTitle ?: stringResource(R.string.sample_module_title)
+    val moduleMeasure = selectedModuleMeasure ?: stringResource(R.string.sample_module_measure)
+    var useMeters by rememberSaveable { mutableStateOf(false) }
+    val unitLabel = stringResource(if (useMeters) R.string.unit_m else R.string.unit_cm)
     var selectedWallIndex by rememberSaveable { mutableIntStateOf(0) }
     var selectedTargetIndex by rememberSaveable { mutableIntStateOf(0) }
     var melamineMm by rememberSaveable { mutableIntStateOf(18) }
@@ -72,12 +81,12 @@ fun Alzado2DScreen(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         topBar = {
             EditorTopBar(
-                projectTitle = projectTitle,
+                projectTitle = title,
                 unitLabel = unitLabel,
                 activeModeIndex = 1,
                 onHomeClick = onHome,
                 onSelectMode = onSelectMode,
-                onToggleUnit = { unitLabel = if (unitLabel == "cm") "m" else "cm" }
+                onToggleUnit = { useMeters = !useMeters }
             )
         },
         bottomBar = {
@@ -92,7 +101,7 @@ fun Alzado2DScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.preview_alzado_2d),
-                contentDescription = "Vista previa de Alzado 2D",
+                contentDescription = stringResource(R.string.editor_preview_alzado_description),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -112,12 +121,12 @@ fun Alzado2DScreen(
                         FilterChip(
                             selected = index == selectedWallIndex,
                             onClick = { selectedWallIndex = index },
-                            label = { Text(label) }
+                            label = { Text(stringResource(label)) }
                         )
                     }
                 }
                 StatusPill(
-                    text = "Melamina $melamineMm mm",
+                    text = stringResource(R.string.editor_melamine_format, melamineMm),
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -139,19 +148,19 @@ fun Alzado2DScreen(
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = selectedModuleTitle,
+                                text = moduleTitle,
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Text(text = selectedModuleMeasure, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(text = moduleMeasure, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                         }
                         IconButton(onClick = onUndo, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Deshacer", tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.editor_undo), tint = MaterialTheme.colorScheme.onSurface)
                         }
                         IconButton(onClick = onRedo, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Rehacer", tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.editor_redo), tint = MaterialTheme.colorScheme.onSurface)
                         }
                     }
 
@@ -167,14 +176,14 @@ fun Alzado2DScreen(
                                 FilterChip(
                                     selected = index == selectedTargetIndex,
                                     onClick = { selectedTargetIndex = index },
-                                    label = { Text(label) }
+                                    label = { Text(stringResource(label)) }
                                 )
                             }
                         }
 
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            StepButton("−", "Disminuir medida", MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface, onDecreaseMeasure)
-                            StepButton("+", "Aumentar medida", MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, onIncreaseMeasure)
+                            StepButton(stringResource(R.string.editor_minus), stringResource(R.string.editor_decrease_measure), MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface, onDecreaseMeasure)
+                            StepButton(stringResource(R.string.editor_plus), stringResource(R.string.editor_increase_measure), MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, onIncreaseMeasure)
                         }
                     }
                 }

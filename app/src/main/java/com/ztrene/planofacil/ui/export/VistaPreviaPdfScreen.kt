@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -58,19 +59,26 @@ import com.ztrene.planofacil.ui.designsystem.theme.PlanoOnSuccessContainer
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoSuccessContainer
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoWhatsAppGreen
 
-private val PdfViewOptions = listOf("Vista Cliente", "Vista Taller")
+private val PdfViewOptions = listOf(
+    R.string.pdf_view_customer,
+    R.string.pdf_view_workshop
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VistaPreviaPdfScreen(
     modifier: Modifier = Modifier,
-    projectTitle: String = "Cocina Sra. López",
-    dimensionsSummary: String = "320 × 240 cm · 7.68 m²",
-    areaSummary: String = "Piso: 7.68 m² · Muros: 26.8 m²",
-    specSummary: String = "Melamina 18 mm · 6 módulos",
+    projectTitle: String? = null,
+    dimensionsSummary: String? = null,
+    areaSummary: String? = null,
+    specSummary: String? = null,
     onBack: () -> Unit = {},
     onShare: () -> Unit = {}
 ) {
+    val title = projectTitle ?: stringResource(R.string.sample_project_title)
+    val dimensions = dimensionsSummary ?: stringResource(R.string.sample_project_dimensions)
+    val area = areaSummary ?: stringResource(R.string.sample_project_pdf_area)
+    val spec = specSummary ?: stringResource(R.string.sample_project_pdf_spec)
     var selectedView by rememberSaveable { mutableIntStateOf(0) }
     val colors = MaterialTheme.colorScheme
 
@@ -82,18 +90,18 @@ fun VistaPreviaPdfScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
                 title = {
                     Column {
-                        Eyebrow(text = "Exportar")
-                        Text("Vista previa PDF", style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
+                        Eyebrow(text = stringResource(R.string.pdf_export_eyebrow))
+                        Text(stringResource(R.string.pdf_title), style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.pdf_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = onShare) {
-                        Icon(Icons.Default.Share, contentDescription = "Compartir")
+                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.pdf_share))
                     }
                 }
             )
@@ -113,8 +121,8 @@ fun VistaPreviaPdfScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Eyebrow(text = "PDF listo", color = colors.primary)
-                            Text("A4 · 2 páginas", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            Eyebrow(text = stringResource(R.string.pdf_ready), color = colors.primary)
+                            Text(stringResource(R.string.pdf_pages_meta), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                         }
                         Button(
                             onClick = onShare,
@@ -124,7 +132,7 @@ fun VistaPreviaPdfScreen(
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Enviar PDF por WhatsApp")
+                            Text(stringResource(R.string.pdf_send_whatsapp))
                         }
                     }
                 }
@@ -140,13 +148,13 @@ fun VistaPreviaPdfScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                PdfViewOptions.forEachIndexed { index, label ->
+                PdfViewOptions.forEachIndexed { index, labelRes ->
                     SegmentedButton(
                         selected = index == selectedView,
                         onClick = { selectedView = index },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = PdfViewOptions.size)
                     ) {
-                        Text(label, maxLines = 1, softWrap = false)
+                        Text(stringResource(labelRes), maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -160,16 +168,16 @@ fun VistaPreviaPdfScreen(
                         modifier = Modifier.size(38.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text("CM", style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer)
+                            Text(stringResource(R.string.pdf_company_initials), style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer)
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("CARPINTERÍA MODERNA", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = colors.onSurface)
-                        Text("Tel. 55 1234 5678 · Plano #042", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        Text(stringResource(R.string.pdf_sample_company), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = colors.onSurface)
+                        Text(stringResource(R.string.pdf_sample_contact), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
                     StatusPill(
-                        text = "Sin choques",
+                        text = stringResource(R.string.pdf_no_clashes),
                         containerColor = PlanoSuccessContainer,
                         contentColor = PlanoOnSuccessContainer,
                         icon = Icons.Default.Check
@@ -178,28 +186,28 @@ fun VistaPreviaPdfScreen(
 
                 Hairline(modifier = Modifier.padding(vertical = 10.dp))
 
-                Text("PLANTA 2D · ${projectTitle.uppercase()}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                Text(dimensionsSummary, style = MaterialTheme.typography.labelSmall, color = colors.onSurface)
+                Text(stringResource(R.string.pdf_planta_label, title.uppercase()), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text(dimensions, style = MaterialTheme.typography.labelSmall, color = colors.onSurface)
                 Spacer(modifier = Modifier.height(6.dp))
                 Image(
                     painter = painterResource(id = R.drawable.preview_planta_2d),
-                    contentDescription = "Lámina de Planta 2D en PDF",
+                    contentDescription = stringResource(R.string.pdf_planta_image_description),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth().height(200.dp)
                 )
 
                 Hairline(modifier = Modifier.padding(vertical = 10.dp))
 
-                Text("ALZADO FRONTAL 2D", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                Text(stringResource(R.string.pdf_alzado_label), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                 Text(
-                    text = if (selectedView == 0) "Vista limpia para cliente" else "Vista técnica de taller con cotas",
+                    text = stringResource(if (selectedView == 0) R.string.pdf_customer_caption else R.string.pdf_workshop_caption),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Image(
                     painter = painterResource(id = R.drawable.preview_alzado_2d),
-                    contentDescription = "Lámina de Alzado 2D en PDF",
+                    contentDescription = stringResource(R.string.pdf_alzado_image_description),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth().height(150.dp)
                 )
@@ -207,8 +215,8 @@ fun VistaPreviaPdfScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 Surface(color = colors.surfaceContainerHigh, shape = MaterialTheme.shapes.extraSmall, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                        Text(areaSummary, style = MaterialTheme.typography.labelSmall, color = colors.onSurface)
-                        Text(specSummary, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        Text(area, style = MaterialTheme.typography.labelSmall, color = colors.onSurface)
+                        Text(spec, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
                 }
             }

@@ -38,23 +38,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.component.Eyebrow
 import com.ztrene.planofacil.ui.designsystem.component.Hairline
 import com.ztrene.planofacil.ui.editor.planta.EditorPlantaScreen
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
-private val OpeningOptions = listOf("90°", "110°", "Corrediza")
+private val OpeningOptions = listOf(
+    R.string.opening_90,
+    R.string.opening_110,
+    R.string.opening_sliding
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditarModuloSheetScreen(
     modifier: Modifier = Modifier,
-    moduleLabel: String = "Módulo seleccionado",
+    moduleLabel: String? = null,
     initialWidth: String = "80",
     initialDepth: String = "60",
     initialHeight: String = "85",
@@ -66,6 +72,7 @@ fun EditarModuloSheetScreen(
     onDuplicate: () -> Unit = {},
     backgroundContent: @Composable () -> Unit = { EditorPlantaScreen() }
 ) {
+    val moduleLabelText = moduleLabel ?: stringResource(R.string.edit_module_label_default)
     var ancho by rememberSaveable(initialWidth) { mutableStateOf(initialWidth) }
     var fondo by rememberSaveable(initialDepth) { mutableStateOf(initialDepth) }
     var alto by rememberSaveable(initialHeight) { mutableStateOf(initialHeight) }
@@ -91,10 +98,10 @@ fun EditarModuloSheetScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Eyebrow(text = moduleLabel)
+                        Eyebrow(text = moduleLabelText)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Medidas exactas",
+                            text = stringResource(R.string.edit_module_title),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -105,30 +112,30 @@ fun EditarModuloSheetScreen(
                     ) {
                         Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("Borrar")
+                        Text(stringResource(R.string.edit_module_delete))
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MeasureField("Ancho", ancho, { ancho = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
-                    MeasureField("Fondo", fondo, { fondo = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
-                    MeasureField("Alto", alto, { alto = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
+                    MeasureField(stringResource(R.string.edit_module_width), ancho, { ancho = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
+                    MeasureField(stringResource(R.string.edit_module_depth), fondo, { fondo = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
+                    MeasureField(stringResource(R.string.edit_module_height), alto, { alto = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f))
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Eyebrow(text = "Apertura de puerta / holgura")
+                Eyebrow(text = stringResource(R.string.edit_module_opening_title))
                 Spacer(modifier = Modifier.height(8.dp))
 
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    OpeningOptions.forEachIndexed { index, label ->
+                    OpeningOptions.forEachIndexed { index, labelRes ->
                         SegmentedButton(
                             selected = index == selectedOpening,
                             onClick = { selectedOpening = index },
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = OpeningOptions.size)
                         ) {
-                            Text(label, maxLines = 1, softWrap = false)
+                            Text(stringResource(labelRes), maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -136,9 +143,9 @@ fun EditarModuloSheetScreen(
                 Hairline(modifier = Modifier.padding(vertical = 16.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuickActionButton("Girar 90°", onRotate, Modifier.weight(1f))
-                    QuickActionButton("Girar puerta", onFlipDoor, Modifier.weight(1f))
-                    QuickActionButton("Duplicar", onDuplicate, Modifier.weight(1f))
+                    QuickActionButton(stringResource(R.string.edit_module_rotate), onRotate, Modifier.weight(1f))
+                    QuickActionButton(stringResource(R.string.edit_module_flip_door), onFlipDoor, Modifier.weight(1f))
+                    QuickActionButton(stringResource(R.string.edit_module_duplicate), onDuplicate, Modifier.weight(1f))
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -148,7 +155,7 @@ fun EditarModuloSheetScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     shape = MaterialTheme.shapes.medium
                 ) {
-                    Text("Aplicar medidas")
+                    Text(stringResource(R.string.edit_module_apply))
                 }
             }
         }
@@ -166,7 +173,7 @@ private fun MeasureField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-        suffix = { Text("cm", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        suffix = { Text(stringResource(R.string.unit_cm), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         singleLine = true,
         textStyle = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

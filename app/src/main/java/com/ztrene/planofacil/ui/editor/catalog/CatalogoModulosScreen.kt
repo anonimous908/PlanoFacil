@@ -41,39 +41,89 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.component.Eyebrow
 import com.ztrene.planofacil.ui.designsystem.component.PlanoCard
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
 @Immutable
 private data class ModuloCatalogoItem(
-    val nombre: String,
-    val medida: String,
-    val categoria: String,
+    val nombreRes: Int,
+    val medidaRes: Int,
+    val categoriaRes: Int,
     val icon: ImageVector
 )
 
-private val CatalogCategories = listOf("Todas", "Cocina", "Construcción", "Recámara", "Baño", "Libre")
+private val CatalogCategories = listOf(
+    R.string.catalog_category_all,
+    R.string.catalog_category_kitchen,
+    R.string.catalog_category_construction,
+    R.string.catalog_category_bedroom,
+    R.string.catalog_category_bathroom,
+    R.string.catalog_category_free
+)
 
 private val CatalogModules = listOf(
-    ModuloCatalogoItem("Refrigerador", "80 × 70 cm", "Cocina", Icons.Default.Home),
-    ModuloCatalogoItem("Tarja c/ escurridor", "80 × 60 cm", "Cocina", Icons.Default.Home),
-    ModuloCatalogoItem("Estufa 4 quem.", "76 × 60 cm", "Cocina", Icons.Default.Home),
-    ModuloCatalogoItem("Cajonera baja", "60 × 60 cm", "Cocina", Icons.Default.Home),
-    ModuloCatalogoItem("Puerta abatible", "90 cm · 90°", "Construcción", Icons.Default.Build),
-    ModuloCatalogoItem("Cama matrimonial", "190 × 135 cm", "Recámara", Icons.Default.Star),
-    ModuloCatalogoItem("Inodoro (WC)", "70 × 40 cm", "Baño", Icons.Default.Place),
-    ModuloCatalogoItem("Caja libre", "A medida", "Libre", Icons.Default.AddCircle)
+    ModuloCatalogoItem(
+        R.string.catalog_module_refrigerador_name,
+        R.string.catalog_module_refrigerador_measure,
+        R.string.catalog_category_kitchen,
+        Icons.Default.Home
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_tarja_name,
+        R.string.catalog_module_tarja_measure,
+        R.string.catalog_category_kitchen,
+        Icons.Default.Home
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_estufa_name,
+        R.string.catalog_module_estufa_measure,
+        R.string.catalog_category_kitchen,
+        Icons.Default.Home
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_cajonera_name,
+        R.string.catalog_module_cajonera_measure,
+        R.string.catalog_category_kitchen,
+        Icons.Default.Home
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_puerta_name,
+        R.string.catalog_module_puerta_measure,
+        R.string.catalog_category_construction,
+        Icons.Default.Build
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_cama_name,
+        R.string.catalog_module_cama_measure,
+        R.string.catalog_category_bedroom,
+        Icons.Default.Star
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_inodoro_name,
+        R.string.catalog_module_inodoro_measure,
+        R.string.catalog_category_bathroom,
+        Icons.Default.Place
+    ),
+    ModuloCatalogoItem(
+        R.string.catalog_module_caja_name,
+        R.string.catalog_module_caja_measure,
+        R.string.catalog_category_free,
+        Icons.Default.AddCircle
+    )
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,14 +134,13 @@ fun CatalogoModulosScreen(
     onSelectModule: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
-    var selectedCategory by rememberSaveable { mutableStateOf("Todas") }
+    val context = LocalContext.current
+    var selectedCategory by rememberSaveable { mutableIntStateOf(R.string.catalog_category_all) }
     var query by rememberSaveable { mutableStateOf("") }
 
-    val filtered = remember(selectedCategory, query) {
-        CatalogModules.filter { item ->
-            (selectedCategory == "Todas" || item.categoria == selectedCategory) &&
-                (query.isBlank() || item.nombre.contains(query, ignoreCase = true))
-        }
+    val filtered = CatalogModules.filter { item ->
+        (selectedCategory == R.string.catalog_category_all || item.categoriaRes == selectedCategory) &&
+            (query.isBlank() || context.getString(item.nombreRes).contains(query, ignoreCase = true))
     }
 
     Scaffold(
@@ -102,13 +151,13 @@ fun CatalogoModulosScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background),
                 title = {
                     Column {
-                        Eyebrow(text = "Catálogo", color = colors.onSurfaceVariant)
-                        Text("Agregar módulo", style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
+                        Eyebrow(text = stringResource(R.string.catalog_eyebrow), color = colors.onSurfaceVariant)
+                        Text(stringResource(R.string.catalog_title), style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.catalog_back))
                     }
                 }
             )
@@ -123,7 +172,7 @@ fun CatalogoModulosScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Buscar módulo") },
+                placeholder = { Text(stringResource(R.string.catalog_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
@@ -144,7 +193,7 @@ fun CatalogoModulosScreen(
                     FilterChip(
                         selected = selected,
                         onClick = { selectedCategory = cat },
-                        label = { Text(cat) },
+                        label = { Text(stringResource(cat)) },
                         shape = MaterialTheme.shapes.small,
                         leadingIcon = if (selected) {
                             { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
@@ -161,10 +210,10 @@ fun CatalogoModulosScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Sin resultados", style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
+                    Text(stringResource(R.string.catalog_empty_title), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "No hay módulos que coincidan con la búsqueda.",
+                        text = stringResource(R.string.catalog_empty_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                         textAlign = TextAlign.Center
@@ -177,7 +226,7 @@ fun CatalogoModulosScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(filtered, key = { it.nombre }) { item ->
+                    items(filtered, key = { it.nombreRes }) { item ->
                         ModuloCard(item = item, onClick = onSelectModule)
                     }
                 }
@@ -205,10 +254,10 @@ private fun ModuloCard(item: ModuloCatalogoItem, onClick: () -> Unit) {
                 }
             }
             Spacer(modifier = Modifier.height(10.dp))
-            Eyebrow(text = item.categoria, color = muted, style = MaterialTheme.typography.labelSmall)
+            Eyebrow(text = stringResource(item.categoriaRes), color = muted, style = MaterialTheme.typography.labelSmall)
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = item.nombre,
+                text = stringResource(item.nombreRes),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -216,7 +265,7 @@ private fun ModuloCard(item: ModuloCatalogoItem, onClick: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = item.medida,
+                text = stringResource(item.medidaRes),
                 style = MaterialTheme.typography.labelSmall,
                 color = muted,
                 textAlign = TextAlign.Center,

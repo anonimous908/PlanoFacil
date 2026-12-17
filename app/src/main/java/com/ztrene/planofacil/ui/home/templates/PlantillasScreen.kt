@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -60,21 +62,64 @@ import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 @Immutable
 private data class PlantillaItem(
     val id: String,
-    val titulo: String,
-    val subtitulo: String,
-    val medidasBadge: String,
-    val categoria: String
+    val tituloRes: Int,
+    val subtituloRes: Int,
+    val medidasBadgeRes: Int,
+    val categoriaRes: Int
 )
 
-private val TemplateCategories = listOf("Todas", "Cocinas", "Recámaras", "Clósets", "Baños", "Casas")
+private val TemplateCategories = listOf(
+    R.string.template_category_all,
+    R.string.template_category_kitchens,
+    R.string.template_category_bedrooms,
+    R.string.template_category_closets,
+    R.string.template_category_bathrooms,
+    R.string.template_category_houses
+)
 
 private val DefaultTemplates = listOf(
-    PlantillaItem("cocina_l", "Cocina en L", "Tarja, estufa, refri y paso libre verificado", "320 × 240 cm · 6 mód.", "Cocinas"),
-    PlantillaItem("recamara", "Recámara 3×3", "Cama matrimonial, clóset y abatimiento limpio", "300 × 300 cm · 4 mód.", "Recámaras"),
-    PlantillaItem("closet", "Clóset vestidor", "Módulos enfrentados con pasillo cómodo", "260 × 180 cm · 5 mód.", "Clósets"),
-    PlantillaItem("bano", "Baño completo", "Regadera, sanitario y lavabo con holguras", "210 × 150 cm · 3 mód.", "Baños"),
-    PlantillaItem("cocina_lineal", "Cocina lineal", "Distribución compacta en un solo muro", "300 × 210 cm · 4 mód.", "Cocinas"),
-    PlantillaItem("casa_2_pisos", "Casa 2 pisos", "Planta baja y alta con núcleo de escalera", "800 × 650 cm · 2 plantas", "Casas")
+    PlantillaItem(
+        "cocina_l",
+        R.string.template_cocina_l_title,
+        R.string.template_cocina_l_subtitle,
+        R.string.template_cocina_l_badge,
+        R.string.template_category_kitchens
+    ),
+    PlantillaItem(
+        "recamara",
+        R.string.template_recamara_title,
+        R.string.template_recamara_subtitle,
+        R.string.template_recamara_badge,
+        R.string.template_category_bedrooms
+    ),
+    PlantillaItem(
+        "closet",
+        R.string.template_closet_title,
+        R.string.template_closet_subtitle,
+        R.string.template_closet_badge,
+        R.string.template_category_closets
+    ),
+    PlantillaItem(
+        "bano",
+        R.string.template_bano_title,
+        R.string.template_bano_subtitle,
+        R.string.template_bano_badge,
+        R.string.template_category_bathrooms
+    ),
+    PlantillaItem(
+        "cocina_lineal",
+        R.string.template_cocina_lineal_title,
+        R.string.template_cocina_lineal_subtitle,
+        R.string.template_cocina_lineal_badge,
+        R.string.template_category_kitchens
+    ),
+    PlantillaItem(
+        "casa_2_pisos",
+        R.string.template_casa_2_pisos_title,
+        R.string.template_casa_2_pisos_subtitle,
+        R.string.template_casa_2_pisos_badge,
+        R.string.template_category_houses
+    )
 )
 
 @Composable
@@ -86,11 +131,12 @@ fun PlantillasScreen(
     onSelectHomeTab: (Int) -> Unit = {},
     showBottomBar: Boolean = true
 ) {
-    var selectedCategory by rememberSaveable { mutableStateOf("Todas") }
+    val newPlanDescription = stringResource(R.string.templates_new_blank_description)
+    var selectedCategory by rememberSaveable { mutableIntStateOf(R.string.template_category_all) }
 
     val filtered = remember(selectedCategory) {
-        if (selectedCategory == "Todas") DefaultTemplates
-        else DefaultTemplates.filter { it.categoria == selectedCategory }
+        if (selectedCategory == R.string.template_category_all) DefaultTemplates
+        else DefaultTemplates.filter { it.categoriaRes == selectedCategory }
     }
 
     Scaffold(
@@ -112,7 +158,7 @@ fun PlantillasScreen(
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.semantics { contentDescription = "Nuevo plano en blanco" }
+                modifier = Modifier.semantics { contentDescription = newPlanDescription }
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
             }
@@ -133,7 +179,7 @@ fun PlantillasScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Plantillas",
+                        text = stringResource(R.string.templates_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
@@ -141,7 +187,7 @@ fun PlantillasScreen(
                             .semantics { heading() }
                     )
                     TextButton(onClick = onOpenPlanes) {
-                        Text("Planes")
+                        Text(stringResource(R.string.templates_plans))
                     }
                 }
             }
@@ -156,7 +202,7 @@ fun PlantillasScreen(
                         FilterChip(
                             selected = selected,
                             onClick = { selectedCategory = category },
-                            label = { Text(category) },
+                            label = { Text(stringResource(category)) },
                             leadingIcon = if (selected) {
                                 {
                                     Icon(
@@ -179,7 +225,7 @@ fun PlantillasScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (selectedCategory == "Todas") "Plantillas recomendadas" else selectedCategory,
+                        text = if (selectedCategory == R.string.template_category_all) stringResource(R.string.templates_recommended) else stringResource(selectedCategory),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -188,9 +234,9 @@ fun PlantillasScreen(
                             .weight(1f)
                             .semantics { heading() }
                     )
-                    if (selectedCategory != "Todas") {
-                        TextButton(onClick = { selectedCategory = "Todas" }) {
-                            Text("Ver todas")
+                    if (selectedCategory != R.string.template_category_all) {
+                        TextButton(onClick = { selectedCategory = R.string.template_category_all }) {
+                            Text(stringResource(R.string.templates_see_all))
                         }
                     }
                 }
@@ -239,7 +285,7 @@ private fun TemplateCard(
                     .padding(12.dp)
             ) {
                 Text(
-                    text = item.medidasBadge,
+                    text = stringResource(item.medidasBadgeRes),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.inverseOnSurface,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -257,7 +303,7 @@ private fun TemplateCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = item.titulo,
+                    text = stringResource(item.tituloRes),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -265,14 +311,14 @@ private fun TemplateCard(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = item.categoria,
+                    text = stringResource(item.categoriaRes),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = item.subtitulo,
+                text = stringResource(item.subtituloRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,

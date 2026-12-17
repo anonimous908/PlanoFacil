@@ -37,21 +37,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.component.Hairline
 import com.ztrene.planofacil.ui.designsystem.component.NavigationLabel
 import com.ztrene.planofacil.ui.designsystem.component.StatusPill
 
-private val EditorModes = listOf("Planta 2D", "Alzado 2D", "Vista 3D")
+private val EditorModes = listOf(
+    R.string.editor_mode_planta,
+    R.string.editor_mode_alzado,
+    R.string.editor_mode_3d
+)
 
-private data class EditorTabItem(val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector)
+private data class EditorTabItem(val labelRes: Int, val selectedIcon: ImageVector, val unselectedIcon: ImageVector)
 
 private val EditorTabs = listOf(
-    EditorTabItem("Muros", Icons.Filled.Edit, Icons.Outlined.Edit),
-    EditorTabItem("Módulos", Icons.AutoMirrored.Filled.List, Icons.AutoMirrored.Outlined.List),
-    EditorTabItem("Holguras", Icons.Filled.Warning, Icons.Outlined.Warning),
-    EditorTabItem("Exportar", Icons.Filled.Share, Icons.Outlined.Share)
+    EditorTabItem(R.string.editor_tab_walls, Icons.Filled.Edit, Icons.Outlined.Edit),
+    EditorTabItem(R.string.editor_tab_modules, Icons.AutoMirrored.Filled.List, Icons.AutoMirrored.Outlined.List),
+    EditorTabItem(R.string.editor_tab_clearances, Icons.Filled.Warning, Icons.Outlined.Warning),
+    EditorTabItem(R.string.editor_tab_export, Icons.Filled.Share, Icons.Outlined.Share)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,17 +67,18 @@ fun EditorTopBar(
     unitLabel: String,
     activeModeIndex: Int,
     modifier: Modifier = Modifier,
-    floorLabel: String = "Piso 1",
+    floorLabel: String? = null,
     onHomeClick: () -> Unit = {},
     onSelectMode: (Int) -> Unit = {},
     onToggleUnit: (() -> Unit)? = null
 ) {
+    val floor = floorLabel ?: stringResource(R.string.editor_floor_1)
     Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
         TopAppBar(
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             navigationIcon = {
                 IconButton(onClick = onHomeClick) {
-                    Icon(Icons.Outlined.Home, contentDescription = "Ir a Proyectos", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.editor_home_description), tint = MaterialTheme.colorScheme.onSurface)
                 }
             },
             title = {
@@ -85,7 +92,7 @@ fun EditorTopBar(
             },
             actions = {
                 StatusPill(
-                    text = "$unitLabel · $floorLabel",
+                    text = stringResource(R.string.editor_unit_floor_format, unitLabel, floor),
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -100,13 +107,13 @@ fun EditorTopBar(
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
         ) {
-            EditorModes.forEachIndexed { index, label ->
+            EditorModes.forEachIndexed { index, labelRes ->
                 SegmentedButton(
                     selected = index == activeModeIndex,
                     onClick = { onSelectMode(index) },
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = EditorModes.size)
                 ) {
-                    Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(labelRes), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -152,7 +159,7 @@ fun EditorBottomBar(
                             }
                         }
                     },
-                    label = { NavigationLabel(tab.label) },
+                    label = { NavigationLabel(stringResource(tab.labelRes)) },
                     colors = itemColors
                 )
             }

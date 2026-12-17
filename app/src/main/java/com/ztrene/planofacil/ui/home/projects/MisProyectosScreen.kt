@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -81,18 +82,49 @@ data class ProyectoPreviewItem(
     val actualizado: String
 )
 
-val PreviewProjectsSample: List<ProyectoPreviewItem> = listOf(
-    ProyectoPreviewItem("cocina", "Cocina Sra. López", "320 × 240 cm", "7.68 m²", "Hoy"),
-    ProyectoPreviewItem("recamara", "Recámara principal", "360 × 300 cm", "10.8 m²", "Ayer"),
-    ProyectoPreviewItem("casa2", "Casa de 2 pisos", "800 × 650 cm", "104 m²", "10 dic"),
-    ProyectoPreviewItem("bano", "Baño visitas", "210 × 150 cm", "3.15 m²", "8 dic"),
-    ProyectoPreviewItem("estudio", "Estudio en casa", "340 × 280 cm", "9.52 m²", "5 dic")
+@Composable
+private fun previewProjectsSample(): List<ProyectoPreviewItem> = listOf(
+    ProyectoPreviewItem(
+        id = "cocina",
+        nombre = stringResource(R.string.projects_sample_cocina_name),
+        medidas = stringResource(R.string.projects_sample_cocina_measures),
+        area = stringResource(R.string.projects_sample_cocina_area),
+        actualizado = stringResource(R.string.projects_sample_cocina_updated)
+    ),
+    ProyectoPreviewItem(
+        id = "recamara",
+        nombre = stringResource(R.string.projects_sample_recamara_name),
+        medidas = stringResource(R.string.projects_sample_recamara_measures),
+        area = stringResource(R.string.projects_sample_recamara_area),
+        actualizado = stringResource(R.string.projects_sample_recamara_updated)
+    ),
+    ProyectoPreviewItem(
+        id = "casa2",
+        nombre = stringResource(R.string.projects_sample_casa_name),
+        medidas = stringResource(R.string.projects_sample_casa_measures),
+        area = stringResource(R.string.projects_sample_casa_area),
+        actualizado = stringResource(R.string.projects_sample_casa_updated)
+    ),
+    ProyectoPreviewItem(
+        id = "bano",
+        nombre = stringResource(R.string.projects_sample_bano_name),
+        medidas = stringResource(R.string.projects_sample_bano_measures),
+        area = stringResource(R.string.projects_sample_bano_area),
+        actualizado = stringResource(R.string.projects_sample_bano_updated)
+    ),
+    ProyectoPreviewItem(
+        id = "estudio",
+        nombre = stringResource(R.string.projects_sample_estudio_name),
+        medidas = stringResource(R.string.projects_sample_estudio_measures),
+        area = stringResource(R.string.projects_sample_estudio_area),
+        actualizado = stringResource(R.string.projects_sample_estudio_updated)
+    )
 )
 
 @Composable
 fun MisProyectosScreen(
     modifier: Modifier = Modifier,
-    projects: List<ProyectoPreviewItem> = PreviewProjectsSample,
+    projects: List<ProyectoPreviewItem>? = null,
     onOpenProject: (ProyectoPreviewItem) -> Unit = {},
     onDuplicateProject: (ProyectoPreviewItem) -> Unit = {},
     onDeleteProject: (ProyectoPreviewItem) -> Unit = {},
@@ -101,13 +133,14 @@ fun MisProyectosScreen(
     initialGridMode: Boolean = true,
     showBottomBar: Boolean = true
 ) {
+    val allProjects = projects ?: previewProjectsSample()
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var isGridMode by rememberSaveable { mutableStateOf(initialGridMode) }
 
     val trimmedQuery = searchQuery.trim()
-    val filtered = remember(projects, trimmedQuery) {
-        if (trimmedQuery.isEmpty()) projects
-        else projects.filter {
+    val filtered = remember(allProjects, trimmedQuery) {
+        if (trimmedQuery.isEmpty()) allProjects
+        else allProjects.filter {
             it.nombre.contains(trimmedQuery, ignoreCase = true) ||
                 it.medidas.contains(trimmedQuery, ignoreCase = true)
         }
@@ -133,7 +166,7 @@ fun MisProyectosScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Nuevo plano") }
+                text = { Text(stringResource(R.string.projects_new_plan)) }
             )
         }
     ) { innerPadding ->
@@ -149,7 +182,7 @@ fun MisProyectosScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Proyectos",
+                        text = stringResource(R.string.projects_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -162,13 +195,13 @@ fun MisProyectosScreen(
                             onClick = { isGridMode = true },
                             shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                             icon = {}
-                        ) { Text("Cuadrícula", maxLines = 1) }
+                        ) { Text(stringResource(R.string.projects_grid), maxLines = 1) }
                         SegmentedButton(
                             selected = !isGridMode,
                             onClick = { isGridMode = false },
                             shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                             icon = {}
-                        ) { Text("Lista", maxLines = 1) }
+                        ) { Text(stringResource(R.string.projects_list), maxLines = 1) }
                     }
                 }
             }
@@ -180,12 +213,12 @@ fun MisProyectosScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     shape = CircleShape,
-                    placeholder = { Text("Buscar proyecto...") },
+                    placeholder = { Text(stringResource(R.string.projects_search_hint)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = if (searchQuery.isNotEmpty()) {
                         {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Limpiar búsqueda")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.projects_clear_search))
                             }
                         }
                     } else null,
@@ -198,7 +231,7 @@ fun MisProyectosScreen(
             }
 
             when {
-                projects.isEmpty() -> item(key = "empty_projects") {
+                allProjects.isEmpty() -> item(key = "empty_projects") {
                     ProyectosEmptyState(onNewPlan = onNewPlan, onSeeTemplates = { onSelectHomeTab(1) })
                 }
 
@@ -207,26 +240,26 @@ fun MisProyectosScreen(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("Sin resultados para \"$trimmedQuery\"", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.projects_no_results, trimmedQuery), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Prueba con otro nombre o borra la búsqueda.",
+                            text = stringResource(R.string.projects_no_results_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(onClick = { searchQuery = "" }) { Text("Limpiar búsqueda") }
+                        TextButton(onClick = { searchQuery = "" }) { Text(stringResource(R.string.projects_clear_search)) }
                     }
                 }
 
                 else -> {
                     if (isGridMode && recentProject != null) {
-                        item(key = "recent_header") { SectionHeading("Reciente") }
+                        item(key = "recent_header") { SectionHeading(stringResource(R.string.projects_section_recent)) }
                         item(key = "recent_card") {
                             ProjectCard(
                                 item = recentProject,
-                                subtitle = "${recentProject.medidas} · ${recentProject.actualizado}",
+                                subtitle = stringResource(R.string.projects_meta_two, recentProject.medidas, recentProject.actualizado),
                                 isFeatured = true,
                                 onOpen = { onOpenProject(recentProject) },
                                 onDuplicate = { onDuplicateProject(recentProject) },
@@ -237,7 +270,7 @@ fun MisProyectosScreen(
 
                     if (listItems.isNotEmpty()) {
                         item(key = "all_header") {
-                            SectionHeading(if (trimmedQuery.isNotEmpty()) "Resultados" else "Todos los planos")
+                            SectionHeading(if (trimmedQuery.isNotEmpty()) stringResource(R.string.projects_section_results) else stringResource(R.string.projects_section_all))
                         }
 
                         if (isGridMode) {
@@ -249,7 +282,7 @@ fun MisProyectosScreen(
                                     pair.forEach { project ->
                                         ProjectCard(
                                             item = project,
-                                            subtitle = "${project.area} · ${project.actualizado}",
+                                            subtitle = stringResource(R.string.projects_meta_two, project.area, project.actualizado),
                                             isFeatured = false,
                                             onOpen = { onOpenProject(project) },
                                             onDuplicate = { onDuplicateProject(project) },
@@ -354,7 +387,7 @@ private fun ProjectListRow(
         },
         supportingContent = {
             Text(
-                text = "${item.medidas} · ${item.area} · ${item.actualizado}",
+                text = stringResource(R.string.projects_meta_three, item.medidas, item.area, item.actualizado),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -378,15 +411,15 @@ private fun ProjectOptionsButton(
         IconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "Opciones de $projectName",
+                contentDescription = stringResource(R.string.projects_options_description, projectName),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text("Abrir plano") }, onClick = { expanded = false; onOpen() })
-            DropdownMenuItem(text = { Text("Duplicar") }, onClick = { expanded = false; onDuplicate() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.projects_action_open)) }, onClick = { expanded = false; onOpen() })
+            DropdownMenuItem(text = { Text(stringResource(R.string.projects_action_duplicate)) }, onClick = { expanded = false; onDuplicate() })
             DropdownMenuItem(
-                text = { Text("Eliminar", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(R.string.projects_action_delete), color = MaterialTheme.colorScheme.error) },
                 onClick = { expanded = false; onDelete() }
             )
         }
@@ -408,10 +441,10 @@ private fun ProyectosEmptyState(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Text("Aún no hay planos", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.projects_empty_title), style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Crea tu primer plano o empieza desde una plantilla.",
+            text = stringResource(R.string.projects_empty_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -420,9 +453,9 @@ private fun ProyectosEmptyState(
         Button(onClick = onNewPlan) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Nuevo plano")
+            Text(stringResource(R.string.projects_new_plan))
         }
-        TextButton(onClick = onSeeTemplates) { Text("Ver plantillas") }
+        TextButton(onClick = onSeeTemplates) { Text(stringResource(R.string.projects_see_templates)) }
     }
 }
 

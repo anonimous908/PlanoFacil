@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ztrene.planofacil.R
@@ -41,7 +42,7 @@ import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 @Composable
 fun Vista3DScreen(
     modifier: Modifier = Modifier,
-    projectTitle: String = "Cocina Sra. López",
+    projectTitle: String? = null,
     onHome: () -> Unit = {},
     onSelectMode: (Int) -> Unit = {},
     onSelectTab: (Int) -> Unit = {},
@@ -49,7 +50,9 @@ fun Vista3DScreen(
     onResetCamera: () -> Unit = {},
     onRotateRight: () -> Unit = {}
 ) {
-    var unitLabel by rememberSaveable { mutableStateOf("cm") }
+    val title = projectTitle ?: stringResource(R.string.sample_project_title)
+    var useMeters by rememberSaveable { mutableStateOf(false) }
+    val unitLabel = stringResource(if (useMeters) R.string.unit_m else R.string.unit_cm)
     var showClearances by rememberSaveable { mutableStateOf(true) }
     var showDimensions by rememberSaveable { mutableStateOf(true) }
 
@@ -58,12 +61,12 @@ fun Vista3DScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             EditorTopBar(
-                projectTitle = projectTitle,
+                projectTitle = title,
                 unitLabel = unitLabel,
                 activeModeIndex = 2,
                 onHomeClick = onHome,
                 onSelectMode = onSelectMode,
-                onToggleUnit = { unitLabel = if (unitLabel == "cm") "m" else "cm" }
+                onToggleUnit = { useMeters = !useMeters }
             )
         },
         bottomBar = {
@@ -78,7 +81,7 @@ fun Vista3DScreen(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.preview_vista_3d),
-                contentDescription = "Vista previa isométrica 3D",
+                contentDescription = stringResource(R.string.editor_preview_3d_description),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -94,7 +97,7 @@ fun Vista3DScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 StatusPill(
-                    text = "Isométrico 2.5D",
+                    text = stringResource(R.string.editor_isometric_pill),
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -103,12 +106,12 @@ fun Vista3DScreen(
                     FilterChip(
                         selected = showClearances,
                         onClick = { showClearances = !showClearances },
-                        label = { Text("Holguras") }
+                        label = { Text(stringResource(R.string.editor_clearances_chip)) }
                     )
                     FilterChip(
                         selected = showDimensions,
                         onClick = { showDimensions = !showDimensions },
-                        label = { Text("Cotas") }
+                        label = { Text(stringResource(R.string.editor_dimensions_chip)) }
                     )
                 }
             }
@@ -127,13 +130,13 @@ fun Vista3DScreen(
                     modifier = Modifier.padding(horizontal = 6.dp)
                 ) {
                     IconButton(onClick = onRotateLeft) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Rotar izquierda", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.editor_rotate_left), tint = MaterialTheme.colorScheme.onSurface)
                     }
                     IconButton(onClick = onResetCamera) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Centrar cámara", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.editor_center_camera), tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = onRotateRight) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Rotar derecha", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.editor_rotate_right), tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
