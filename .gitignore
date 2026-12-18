@@ -15,3 +15,7 @@ local.properties
 # Mockups de referencia UI (borrar antes de release)
 app/src/main/java/com/ztrene/planofacil/ui/referencias/
 
+# Documentación y referencias locales (no subir a GitHub)
+CONTEXTO_PROYECTO.md
+docs/referencias/
+
