@@ -16,6 +16,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        resValue("string", "settings_version_value", "v$versionName")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -33,6 +35,7 @@ android {
     }
     buildFeatures {
         compose = true
+        resValues = true
     }
 }
 
