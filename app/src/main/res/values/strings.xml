@@ -38,6 +38,7 @@
     <string name="templates_title">Plantillas</string>
     <string name="templates_recommended">Plantillas recomendadas</string>
     <string name="templates_new_blank_cd">Nuevo plano en blanco</string>
+    <string name="templates_new_blank_title">Nuevo plano</string>
     <string name="templates_preview_cd">Vista previa de %1$s</string>
     <string name="templates_cat_all">Todas</string>
     <string name="templates_cat_kitchens">Cocinas</string>
@@ -79,10 +80,18 @@
     <string name="settings_language_english">English</string>
     <string name="settings_support_section">Soporte</string>
     <string name="settings_faq">Preguntas frecuentes</string>
-    <string name="settings_report_bug">Reportar un bug</string>
+    <string name="settings_faq_body">• Todas las medidas se guardan en centímetros y puedes cambiar la unidad al crear un plano.\n• Activa Holguras en Planta 2D o revisa la Vista 3D para detectar choques de puertas.\n• Exporta tu lámina en PDF para compartirla por WhatsApp.</string>
+    <string name="settings_report_bug">Reportar problema</string>
+    <string name="settings_report_body">Versión instalada: PlanoFácil %1$s.\n\nLos datos de diagnóstico se preparan de forma local en tu dispositivo sin enviar tus planos.</string>
+    <string name="settings_report_confirm">Guardar reporte</string>
+    <string name="settings_report_sent_snackbar">Reporte local guardado en el dispositivo</string>
     <string name="settings_rate_app">Calificar en Play Store</string>
+    <string name="settings_coming_soon">Próximamente</string>
+    <string name="settings_rate_app_snackbar">Disponible al publicar PlanoFácil en Google Play</string>
     <string name="settings_privacy_section">Privacidad y aplicación</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
+    <string name="settings_privacy_body">PlanoFácil funciona 100% sin conexión. Tus planos, medidas y respaldos permanecen únicamente en tu dispositivo. No recopilamos datos personales ni utilizamos rastreadores externos.</string>
+    <string name="settings_dialog_close">Entendido</string>
     <string name="settings_version">Versión</string>
 
     <!-- Nuevo plano -->

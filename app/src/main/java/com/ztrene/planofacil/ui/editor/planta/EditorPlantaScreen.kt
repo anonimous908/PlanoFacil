@@ -7,10 +7,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -23,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,12 +56,14 @@ fun EditorPlantaScreen(
     projectSubtitle: String = stringResource(R.string.editor_default_subtitle),
     metricsLabel: String = stringResource(R.string.planta_metrics_default),
     showClearances: Boolean = false,
+    hasCollision: Boolean = true,
     onBack: () -> Unit = {},
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
     onSelectMode: (EditorMode) -> Unit = {},
     onOpenCatalog: () -> Unit = {},
     onToggleClearances: () -> Unit = {},
+    onInspectCollision: () -> Unit = {},
     onOpenEditModule: () -> Unit = {},
     onExportPdf: () -> Unit = {}
 ) {
@@ -95,7 +105,7 @@ fun EditorPlantaScreen(
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -114,9 +124,38 @@ fun EditorPlantaScreen(
                     )
                 }
 
-                if (showClearances) {
+                if (hasCollision) {
                     Surface(
-                        shape = RoundedCornerShape(999.dp),
+                        onClick = onInspectCollision,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        shape = CircleShape,
+                        color = PlanoStatusColors.CollisionContainer,
+                        border = BorderStroke(1.dp, PlanoStatusColors.CollisionRed),
+                        shadowElevation = 2.dp
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Warning,
+                                contentDescription = null,
+                                tint = PlanoStatusColors.CollisionRed,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.editor_collision_fridge),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = PlanoStatusColors.OnCollisionContainer
+                            )
+                        }
+                    }
+                } else if (showClearances) {
+                    Surface(
+                        shape = CircleShape,
                         color = ClearancePillBg
                     ) {
                         Text(
@@ -137,7 +176,7 @@ fun EditorPlantaScreen(
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            onClick = onOpenEditModule
+                            onClick = if (hasCollision) onInspectCollision else onOpenEditModule
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -147,8 +186,12 @@ fun EditorPlantaScreen(
                         modifier = Modifier.fillMaxSize()
                     )
 
-                    if (showClearances) {
-                        ClearanceOverlayCanvas(modifier = Modifier.fillMaxSize())
+                    if (showClearances || hasCollision) {
+                        PlantaOverlayCanvas(
+                            showClearances = showClearances,
+                            showCollision = hasCollision,
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
             }
@@ -157,38 +200,78 @@ fun EditorPlantaScreen(
 }
 
 @Composable
-private fun ClearanceOverlayCanvas(modifier: Modifier = Modifier) {
+private fun PlantaOverlayCanvas(
+    showClearances: Boolean,
+    showCollision: Boolean,
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier) {
-        val boxW = size.width * 0.24f
-        val boxH = size.height * 0.26f
-        val left = size.width * 0.35f
-        val top = size.height * 0.37f
         val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
 
-        drawRoundRect(
-            color = ClearanceFill,
-            topLeft = Offset(left, top),
-            size = Size(boxW, boxH),
-            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
-        )
-        drawRoundRect(
-            color = ClearanceStroke,
-            topLeft = Offset(left, top),
-            size = Size(boxW, boxH),
-            cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-            style = Stroke(width = 1.8.dp.toPx(), pathEffect = dash)
-        )
+        if (showClearances) {
+            val boxW = size.width * 0.24f
+            val boxH = size.height * 0.26f
+            val left = size.width * 0.35f
+            val top = size.height * 0.37f
 
-        val arcSize = size.width * 0.17f
-        drawArc(
-            color = ClearanceStroke,
-            startAngle = 90f,
-            sweepAngle = 90f,
-            useCenter = false,
-            topLeft = Offset(size.width * 0.56f, size.height * 0.32f),
-            size = Size(arcSize, arcSize),
-            style = Stroke(width = 2.dp.toPx(), pathEffect = dash)
-        )
+            drawRoundRect(
+                color = ClearanceFill,
+                topLeft = Offset(left, top),
+                size = Size(boxW, boxH),
+                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+            )
+            drawRoundRect(
+                color = ClearanceStroke,
+                topLeft = Offset(left, top),
+                size = Size(boxW, boxH),
+                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+                style = Stroke(width = 1.8.dp.toPx(), pathEffect = dash)
+            )
+        }
+
+        if (showCollision) {
+            val clashLeft = size.width * 0.23f
+            val clashTop = size.height * 0.59f
+            val clashW = size.width * 0.19f
+            val clashH = size.height * 0.12f
+            val corner = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+
+            drawRoundRect(
+                color = PlanoStatusColors.CollisionFill,
+                topLeft = Offset(clashLeft, clashTop),
+                size = Size(clashW, clashH),
+                cornerRadius = corner
+            )
+            clipRect(clashLeft, clashTop, clashLeft + clashW, clashTop + clashH) {
+                val step = 10.dp.toPx()
+                var hx = clashLeft - clashH
+                while (hx < clashLeft + clashW) {
+                    drawLine(
+                        color = PlanoStatusColors.CollisionRed.copy(alpha = 0.55f),
+                        start = Offset(hx, clashTop + clashH),
+                        end = Offset(hx + clashH, clashTop),
+                        strokeWidth = 1.2.dp.toPx()
+                    )
+                    hx += step
+                }
+            }
+            drawRoundRect(
+                color = PlanoStatusColors.CollisionRed,
+                topLeft = Offset(clashLeft, clashTop),
+                size = Size(clashW, clashH),
+                cornerRadius = corner,
+                style = Stroke(width = 2.dp.toPx())
+            )
+            drawArc(
+                color = PlanoStatusColors.CollisionRed,
+                startAngle = -90f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(clashLeft + clashW * 0.25f, clashTop - clashH * 0.2f),
+                size = Size(clashW * 0.95f, clashH * 1.15f),
+                style = Stroke(width = 1.8.dp.toPx(), pathEffect = dash)
+            )
+        }
     }
 }
 

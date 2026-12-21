@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,11 +18,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -36,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -186,10 +191,12 @@ private val DefaultCatalogItems = listOf(
 fun CatalogoModulosScreen(
     modifier: Modifier = Modifier,
     onClose: () -> Unit = {},
-    onSelectModule: (CatalogModuleSpec) -> Unit = {}
+    onSelectModule: (CatalogModuleSpec, String) -> Unit = { _, _ -> }
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(CatalogCategory.ALL) }
+    val chipListState = rememberLazyListState()
+    val showRightFade by remember { derivedStateOf { chipListState.canScrollForward } }
 
     val resolvedNames = DefaultCatalogItems.associateWith { stringResource(it.nameRes) }
     val filteredItems = DefaultCatalogItems.filter { item ->
@@ -306,12 +313,13 @@ fun CatalogoModulosScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+                        .padding(top = 10.dp, bottom = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
                             .defaultMinSize(minHeight = 48.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -349,40 +357,58 @@ fun CatalogoModulosScreen(
                         }
                     }
 
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        contentPadding = PaddingValues(vertical = 2.dp)
-                    ) {
-                        items(CatalogCategory.entries) { category ->
-                            val isSelected = category == selectedCategory
-                            Surface(
-                                onClick = { selectedCategory = category },
-                                modifier = Modifier
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .semantics {
-                                        role = Role.Tab
-                                        selected = isSelected
-                                    },
-                                shape = CircleShape,
-                                color = if (isSelected) EditorNavyBar else MaterialTheme.colorScheme.surfaceContainer
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    contentAlignment = Alignment.Center
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        LazyRow(
+                            state = chipListState,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = PaddingValues(start = 16.dp, end = 32.dp, top = 2.dp, bottom = 2.dp)
+                        ) {
+                            items(CatalogCategory.entries) { category ->
+                                val isSelected = category == selectedCategory
+                                Surface(
+                                    onClick = { selectedCategory = category },
+                                    modifier = Modifier
+                                        .defaultMinSize(minHeight = 48.dp)
+                                        .semantics {
+                                            role = Role.Tab
+                                            selected = isSelected
+                                        },
+                                    shape = CircleShape,
+                                    color = if (isSelected) EditorNavyBar else MaterialTheme.colorScheme.surfaceContainer
                                 ) {
-                                    Text(
-                                        text = stringResource(category.labelRes),
-                                        style = MaterialTheme.typography.labelMedium.copy(
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
-                                        ),
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
+                                    Box(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = stringResource(category.labelRes),
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                            ),
+                                            color = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
                                 }
                             }
+                        }
+
+                        if (showRightFade) {
+                            val sheetWhite = MaterialTheme.colorScheme.surfaceContainerLowest
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .width(36.dp)
+                                    .height(52.dp)
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(Color.Transparent, sheetWhite)
+                                        )
+                                    )
+                            )
                         }
                     }
                 }
@@ -398,13 +424,15 @@ fun CatalogoModulosScreen(
                         top = 8.dp,
                         bottom = 24.dp
                     ),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(filteredItems, key = { it.id }) { item ->
+                        val resolvedName = resolvedNames[item].orEmpty()
                         CatalogGridTile(
                             item = item,
-                            onClick = { onSelectModule(item) }
+                            name = resolvedName,
+                            onClick = { onSelectModule(item, resolvedName) }
                         )
                     }
                 }
@@ -416,17 +444,17 @@ fun CatalogoModulosScreen(
 @Composable
 private fun CatalogGridTile(
     item: CatalogModuleSpec,
+    name: String,
     onClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 118.dp)
+            .height(156.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = Modifier
@@ -441,18 +469,19 @@ private fun CatalogGridTile(
                 modifier = Modifier.size(56.dp)
             )
         }
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = stringResource(item.nameRes),
+            text = name,
             style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = FontWeight.SemiBold,
                 lineHeight = 18.sp
             ),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp)
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
+        Spacer(modifier = Modifier.weight(1f))
         Text(
             text = stringResource(item.dimensionsRes),
             style = MaterialTheme.typography.labelMedium.copy(
@@ -508,8 +537,7 @@ private fun CadSymbolCanvas(
                 drawCircle(Color.White, radius = 2.8f * u, center = p(23.5f, 32.5f))
                 drawCircle(CadPrimary, radius = 2.8f * u, center = p(23.5f, 32.5f), style = Stroke(1.6f * u))
                 drawLine(CadPrimary, p(23.5f, 14f), p(23.5f, 22f), strokeWidth = 2.4f * u, cap = StrokeCap.Round)
-                val grooveYs = listOf(21f, 26f, 31f, 36f, 41f)
-                grooveYs.forEach { gy ->
+                listOf(21f, 26f, 31f, 36f, 41f).forEach { gy ->
                     drawLine(CadSubtle, p(39f, gy), p(51f, gy), strokeWidth = 1.5f * u, cap = StrokeCap.Round)
                 }
             }

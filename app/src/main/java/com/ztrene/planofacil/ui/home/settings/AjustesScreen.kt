@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,9 +30,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,10 +51,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ztrene.planofacil.BuildConfig
 import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import kotlinx.coroutines.launch
+
+private enum class SettingsDialogType {
+    NONE,
+    FAQ,
+    REPORT_ISSUE,
+    PRIVACY
+}
 
 @Composable
 fun AjustesScreen(
@@ -68,10 +79,15 @@ fun AjustesScreen(
     )
     var appearanceIndex by rememberSaveable { mutableIntStateOf(0) }
     var languageIndex by rememberSaveable { mutableIntStateOf(0) }
+    var activeDialogName by rememberSaveable { mutableStateOf(SettingsDialogType.NONE.name) }
+    val activeDialog = SettingsDialogType.valueOf(activeDialogName)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val backupSavedMessage = stringResource(R.string.settings_local_backup_saved)
+    val playStoreSoonMessage = stringResource(R.string.settings_rate_app_snackbar)
+    val reportPreparedMessage = stringResource(R.string.settings_report_sent_snackbar)
+    val versionDisplay = "v${BuildConfig.VERSION_NAME}"
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -140,19 +156,24 @@ fun AjustesScreen(
                     SettingsRow(
                         icon = Icons.Outlined.Info,
                         title = stringResource(R.string.settings_faq),
-                        onClick = {}
+                        onClick = { activeDialogName = SettingsDialogType.FAQ.name }
                     )
                     SettingsInsetDivider()
                     SettingsRow(
                         icon = Icons.Outlined.Warning,
                         title = stringResource(R.string.settings_report_bug),
-                        onClick = {}
+                        onClick = { activeDialogName = SettingsDialogType.REPORT_ISSUE.name }
                     )
                     SettingsInsetDivider()
                     SettingsRow(
                         icon = Icons.Outlined.ThumbUp,
                         title = stringResource(R.string.settings_rate_app),
-                        onClick = {}
+                        trailingValue = stringResource(R.string.settings_coming_soon),
+                        onClick = {
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(playStoreSoonMessage)
+                            }
+                        }
                     )
                 }
             }
@@ -162,18 +183,77 @@ fun AjustesScreen(
                     SettingsRow(
                         icon = Icons.Outlined.Lock,
                         title = stringResource(R.string.settings_privacy_policy),
-                        onClick = {}
+                        onClick = { activeDialogName = SettingsDialogType.PRIVACY.name }
                     )
                     SettingsInsetDivider()
                     SettingsRow(
                         icon = Icons.Outlined.CheckCircle,
                         title = stringResource(R.string.settings_version),
-                        trailingValue = stringResource(R.string.settings_version_value),
+                        trailingValue = versionDisplay,
                         onClick = null
                     )
                 }
             }
         }
+    }
+
+    when (activeDialog) {
+        SettingsDialogType.FAQ -> {
+            AlertDialog(
+                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
+                title = { Text(text = stringResource(R.string.settings_faq)) },
+                text = { Text(text = stringResource(R.string.settings_faq_body)) },
+                confirmButton = {
+                    TextButton(onClick = { activeDialogName = SettingsDialogType.NONE.name }) {
+                        Text(text = stringResource(R.string.settings_dialog_close))
+                    }
+                }
+            )
+        }
+
+        SettingsDialogType.REPORT_ISSUE -> {
+            AlertDialog(
+                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
+                title = { Text(text = stringResource(R.string.settings_report_bug)) },
+                text = {
+                    Text(
+                        text = stringResource(R.string.settings_report_body, versionDisplay)
+                    )
+                },
+                dismissButton = {
+                    TextButton(onClick = { activeDialogName = SettingsDialogType.NONE.name }) {
+                        Text(text = stringResource(R.string.settings_dialog_close))
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            activeDialogName = SettingsDialogType.NONE.name
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(reportPreparedMessage)
+                            }
+                        }
+                    ) {
+                        Text(text = stringResource(R.string.settings_report_confirm))
+                    }
+                }
+            )
+        }
+
+        SettingsDialogType.PRIVACY -> {
+            AlertDialog(
+                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
+                title = { Text(text = stringResource(R.string.settings_privacy_policy)) },
+                text = { Text(text = stringResource(R.string.settings_privacy_body)) },
+                confirmButton = {
+                    TextButton(onClick = { activeDialogName = SettingsDialogType.NONE.name }) {
+                        Text(text = stringResource(R.string.settings_dialog_close))
+                    }
+                }
+            )
+        }
+
+        SettingsDialogType.NONE -> Unit
     }
 }
 

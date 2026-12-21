@@ -1,6 +1,5 @@
 package com.ztrene.planofacil.ui.home.projects
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -45,6 +44,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,13 +54,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
+import com.ztrene.planofacil.ui.designsystem.component.RoomPlanThumbnail2D
+import com.ztrene.planofacil.ui.designsystem.component.RoomThumbType
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
 private data class ProjectItem(
     val id: String,
     @param:StringRes val titleRes: Int,
     @param:StringRes val metaRes: Int,
-    @param:DrawableRes val previewRes: Int
+    val thumbType: RoomThumbType
 )
 
 private val GridProjects = listOf(
@@ -68,25 +70,25 @@ private val GridProjects = listOf(
         id = "recamara-principal",
         titleRes = R.string.project_bedroom_title,
         metaRes = R.string.project_bedroom_meta,
-        previewRes = R.drawable.preview_vista_3d
+        thumbType = RoomThumbType.BEDROOM_3X3
     ),
     ProjectItem(
         id = "casa-2-pisos",
         titleRes = R.string.project_house_title,
         metaRes = R.string.project_house_meta,
-        previewRes = R.drawable.preview_alzado_2d
+        thumbType = RoomThumbType.HOUSE_2F
     ),
     ProjectItem(
         id = "bano-visitas",
         titleRes = R.string.project_bath_title,
         metaRes = R.string.project_bath_meta,
-        previewRes = R.drawable.preview_planta_2d
+        thumbType = RoomThumbType.BATH_FULL
     ),
     ProjectItem(
         id = "estudio-en-casa",
         titleRes = R.string.project_study_title,
         metaRes = R.string.project_study_meta,
-        previewRes = R.drawable.preview_vista_3d
+        thumbType = RoomThumbType.STUDY_HOME
     )
 )
 
@@ -96,6 +98,8 @@ fun MisProyectosScreen(
     onNewPlan: () -> Unit = {},
     onSelectTab: (Int) -> Unit = {}
 ) {
+    val recentTitle = stringResource(R.string.project_recent_title)
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         bottomBar = {
@@ -155,9 +159,9 @@ fun MisProyectosScreen(
                     )
                     RecentProjectCollageCard(
                         projectId = "cocina-sra-lopez",
-                        title = stringResource(R.string.project_recent_title),
+                        title = recentTitle,
                         meta = stringResource(R.string.project_recent_meta),
-                        onOpen = { onOpenProject("cocina-sra-lopez") }
+                        onOpen = { onOpenProject(recentTitle) }
                     )
                 }
             }
@@ -184,7 +188,7 @@ fun MisProyectosScreen(
                     pair.forEach { project ->
                         ProjectGridItem(
                             project = project,
-                            onOpen = { onOpenProject(project.id) },
+                            onOpen = { resolvedTitle -> onOpenProject(resolvedTitle) },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -212,34 +216,48 @@ private fun RecentProjectCollageCard(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(184.dp),
+                .height(176.dp),
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             shadowElevation = 2.dp
         ) {
             Row(modifier = Modifier.fillMaxSize()) {
-                Image(
-                    painter = painterResource(R.drawable.preview_planta_2d),
-                    contentDescription = stringResource(R.string.projects_preview_planta_cd, title),
-                    contentScale = ContentScale.Crop,
+                Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                )
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                        .padding(6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.preview_planta_2d),
+                        contentDescription = stringResource(R.string.projects_preview_planta_cd, title),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
                 Spacer(
                     modifier = Modifier
                         .width(2.dp)
                         .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 )
-                Image(
-                    painter = painterResource(R.drawable.preview_vista_3d),
-                    contentDescription = stringResource(R.string.projects_preview_3d_cd, title),
-                    contentScale = ContentScale.Crop,
+                Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                )
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .padding(6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.preview_vista_3d),
+                        contentDescription = stringResource(R.string.projects_preview_3d_cd, title),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
 
@@ -255,14 +273,15 @@ private fun RecentProjectCollageCard(
 @Composable
 private fun ProjectGridItem(
     project: ProjectItem,
-    onOpen: () -> Unit,
+    onOpen: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = stringResource(project.titleRes)
     val meta = stringResource(project.metaRes)
+    val previewCd = stringResource(R.string.projects_preview_plan_cd, title)
 
     Column(
-        modifier = modifier.clickable(role = Role.Button, onClick = onOpen)
+        modifier = modifier.clickable(role = Role.Button, onClick = { onOpen(title) })
     ) {
         Surface(
             modifier = Modifier
@@ -272,18 +291,18 @@ private fun ProjectGridItem(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             shadowElevation = 2.dp
         ) {
-            Image(
-                painter = painterResource(project.previewRes),
-                contentDescription = stringResource(R.string.projects_preview_plan_cd, title),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+            RoomPlanThumbnail2D(
+                roomType = project.thumbType,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .semantics { contentDescription = previewCd }
             )
         }
 
         ProjectMetaFooter(
             title = title,
             meta = meta,
-            onOpen = onOpen,
+            onOpen = { onOpen(title) },
             keyTag = project.id
         )
     }

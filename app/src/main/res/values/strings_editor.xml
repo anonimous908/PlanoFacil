@@ -17,6 +17,7 @@
     <string name="planta_metrics_default">Piso 7.68 m² · Muros 26.8 m²</string>
     <string name="planta_preview_cd">Vista previa de Planta 2D</string>
     <string name="planta_clearances_active">Holguras activas · 90 cm paso libre</string>
+    <string name="editor_collision_fridge">Choque puerta Refri</string>
 
     <!-- Alzado 2D -->
     <string name="alzado_wall_north">Muro Norte</string>
@@ -24,6 +25,8 @@
     <string name="alzado_material_pill">Melamina 18 mm</string>
     <string name="alzado_preview_cd">Vista previa de Alzado 2D</string>
     <string name="alzado_inspector_module">Alacena superior</string>
+    <string name="alzado_quick_adjust_label">Ajuste rápido</string>
+    <string name="alzado_open_detail">Editar</string>
     <string name="alzado_prop_width">Ancho</string>
     <string name="alzado_prop_height">Alto</string>
     <string name="alzado_prop_clearance">Despeje</string>
@@ -62,8 +65,9 @@
     <string name="catalog_item_custom_dim">A medida</string>
 
     <!-- Editar módulo -->
-    <string name="edit_module_subtitle">Módulo seleccionado</string>
-    <string name="edit_module_title">Medidas exactas</string>
+    <string name="edit_module_subtitle">Medidas exactas</string>
+    <string name="edit_module_door_left">Puerta izq.</string>
+    <string name="edit_module_door_right">Puerta der.</string>
     <string name="edit_module_delete">Borrar</string>
     <string name="edit_module_close">Cerrar</string>
     <string name="edit_module_width">Ancho</string>
@@ -87,6 +91,7 @@
     <string name="pdf_company_name">CARPINTERÍA MODERNA</string>
     <string name="pdf_company_contact">Tel. 55 1234 5678 · Plano #042</string>
     <string name="pdf_status_no_clashes">Sin choques</string>
+    <string name="pdf_status_collision">1 choque puerta</string>
     <string name="pdf_section_planta">PLANTA 2D · COCINA SRA. LÓPEZ</string>
     <string name="pdf_section_planta_meta">320 × 240 cm · 7.68 m²</string>
     <string name="pdf_section_alzado">ALZADO FRONTAL 2D</string>
@@ -94,5 +99,4 @@
     <string name="pdf_summary_main">Piso: 7.68 m² · Muros: 26.8 m²</string>
     <string name="pdf_summary_sub">Melamina 18 mm · 6 módulos</string>
     <string name="pdf_cta_whatsapp">Enviar PDF por WhatsApp</string>
-    <string name="pdf_share_summary">PlanoFácil · Cocina Sra. López (320 × 240 cm · 7.68 m² · Melamina 18 mm)</string>
 </resources>

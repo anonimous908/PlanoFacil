@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -68,21 +69,61 @@ enum class DoorOpeningOption {
     SLIDING
 }
 
+private fun sanitizeDecimalMeasure(raw: String): String {
+    val normalized = raw.replace(',', '.')
+    val result = StringBuilder(6)
+    var hasSeparator = false
+    for (ch in normalized) {
+        when {
+            ch.isDigit() -> result.append(ch)
+            ch == '.' && !hasSeparator && result.isNotEmpty() -> {
+                hasSeparator = true
+                result.append(ch)
+            }
+        }
+        if (result.length >= 6) break
+    }
+    return result.toString()
+}
+
 @Composable
 fun EditarModuloSheetScreen(
     modifier: Modifier = Modifier,
-    initialWidthCm: Int = 80,
-    initialDepthCm: Int = 60,
-    initialHeightCm: Int = 85,
+    moduleName: String = stringResource(R.string.alzado_inspector_module),
+    initialWidthText: String = "80",
+    initialDepthText: String = "60",
+    initialHeightText: String = "85",
+    initialOpening: DoorOpeningOption = DoorOpeningOption.DEG_90,
+    initialDoorFlipped: Boolean = false,
     onClose: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onRotate90: () -> Unit = {},
+    onFlipDoor: () -> Unit = {},
     onDuplicate: () -> Unit = {},
-    onApply: (widthCm: Int, depthCm: Int, heightCm: Int, opening: DoorOpeningOption) -> Unit = { _, _, _, _ -> }
+    onApply: (
+        widthText: String,
+        depthText: String,
+        heightText: String,
+        opening: DoorOpeningOption
+    ) -> Unit = { _, _, _, _ -> }
 ) {
-    var widthText by remember(initialWidthCm) { mutableStateOf(initialWidthCm.toString()) }
-    var depthText by remember(initialDepthCm) { mutableStateOf(initialDepthCm.toString()) }
-    var heightText by remember(initialHeightCm) { mutableStateOf(initialHeightCm.toString()) }
-    var selectedOpening by remember { mutableStateOf(DoorOpeningOption.DEG_90) }
+    var widthText by remember(moduleName, initialWidthText) { mutableStateOf(initialWidthText) }
+    var depthText by remember(moduleName, initialDepthText) { mutableStateOf(initialDepthText) }
+    var heightText by remember(moduleName, initialHeightText) { mutableStateOf(initialHeightText) }
+    var selectedOpening by remember(moduleName, initialOpening) { mutableStateOf(initialOpening) }
+    var doorFlipped by remember(moduleName, initialDoorFlipped) { mutableStateOf(initialDoorFlipped) }
+
+    val isSliding = selectedOpening == DoorOpeningOption.SLIDING
+    val doorSideLabel = if (doorFlipped) {
+        stringResource(R.string.edit_module_door_right)
+    } else {
+        stringResource(R.string.edit_module_door_left)
+    }
+    val subtitleText = if (isSliding) {
+        stringResource(R.string.edit_module_subtitle)
+    } else {
+        "${stringResource(R.string.edit_module_subtitle)} · $doorSideLabel"
+    }
 
     Column(
         modifier = modifier
@@ -129,19 +170,23 @@ fun EditarModuloSheetScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.edit_module_subtitle),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(R.string.edit_module_title),
+                            text = moduleName,
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = (-0.4).sp
                             ),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = subtitleText,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -193,27 +238,21 @@ fun EditarModuloSheetScreen(
                     SplitMeasureField(
                         label = stringResource(R.string.edit_module_width),
                         value = widthText,
-                        onValueChange = { raw ->
-                            widthText = raw.filter { it.isDigit() }.take(4)
-                        },
+                        onValueChange = { widthText = sanitizeDecimalMeasure(it) },
                         unit = stringResource(R.string.edit_module_unit_cm),
                         modifier = Modifier.weight(1f)
                     )
                     SplitMeasureField(
                         label = stringResource(R.string.edit_module_depth),
                         value = depthText,
-                        onValueChange = { raw ->
-                            depthText = raw.filter { it.isDigit() }.take(4)
-                        },
+                        onValueChange = { depthText = sanitizeDecimalMeasure(it) },
                         unit = stringResource(R.string.edit_module_unit_cm),
                         modifier = Modifier.weight(1f)
                     )
                     SplitMeasureField(
                         label = stringResource(R.string.edit_module_height),
                         value = heightText,
-                        onValueChange = { raw ->
-                            heightText = raw.filter { it.isDigit() }.take(4)
-                        },
+                        onValueChange = { heightText = sanitizeDecimalMeasure(it) },
                         unit = stringResource(R.string.edit_module_unit_cm),
                         modifier = Modifier.weight(1f)
                     )
@@ -239,30 +278,30 @@ fun EditarModuloSheetScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     TonalQuickActionButton(
                         label = stringResource(R.string.edit_module_rotate_90),
-                        onClick = {
-                            val previousWidth = widthText
-                            widthText = depthText
-                            depthText = previousWidth
-                        },
+                        enabled = true,
+                        onClick = onRotate90,
                         modifier = Modifier.weight(1f)
                     )
                     TonalQuickActionButton(
-                        label = stringResource(R.string.edit_module_flip_door),
+                        label = if (isSliding) {
+                            stringResource(R.string.edit_module_flip_door)
+                        } else {
+                            doorSideLabel
+                        },
+                        enabled = !isSliding,
                         onClick = {
-                            selectedOpening = when (selectedOpening) {
-                                DoorOpeningOption.DEG_90 -> DoorOpeningOption.DEG_110
-                                DoorOpeningOption.DEG_110 -> DoorOpeningOption.SLIDING
-                                DoorOpeningOption.SLIDING -> DoorOpeningOption.DEG_90
-                            }
+                            doorFlipped = !doorFlipped
+                            onFlipDoor()
                         },
                         modifier = Modifier.weight(1f)
                     )
                     TonalQuickActionButton(
                         label = stringResource(R.string.edit_module_duplicate),
+                        enabled = true,
                         onClick = onDuplicate,
                         modifier = Modifier.weight(1f)
                     )
@@ -271,9 +310,9 @@ fun EditarModuloSheetScreen(
                 Button(
                     onClick = {
                         onApply(
-                            widthText.toIntOrNull() ?: initialWidthCm,
-                            depthText.toIntOrNull() ?: initialDepthCm,
-                            heightText.toIntOrNull() ?: initialHeightCm,
+                            widthText,
+                            depthText,
+                            heightText,
                             selectedOpening
                         )
                     },
@@ -341,7 +380,7 @@ private fun SplitMeasureField(
                     value = value,
                     onValueChange = onValueChange,
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -455,27 +494,39 @@ private fun OpeningPillSelector(
 @Composable
 private fun TonalQuickActionButton(
     label: String,
+    enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = 48.dp),
+        enabled = enabled,
+        modifier = modifier
+            .defaultMinSize(minHeight = 48.dp)
+            .alpha(if (enabled) 1f else 0.42f),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 11.5.sp,
+                    lineHeight = 14.sp,
+                    letterSpacing = (-0.15).sp,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 textAlign = TextAlign.Center,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -486,6 +537,6 @@ private fun TonalQuickActionButton(
 @Composable
 private fun EditarModuloSheetScreenPreview() {
     PlanoFacilTheme {
-        EditarModuloSheetScreen()
+        EditarModuloSheetScreen(moduleName = "Refrigerador")
     }
 }

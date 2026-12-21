@@ -66,7 +66,6 @@ import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
-import kotlin.math.roundToInt
 
 private val UnitOptions = listOf("cm", "m", "mm", "in")
 
@@ -79,7 +78,7 @@ private enum class RoomShape(val key: String, @param:StringRes val labelRes: Int
 @Composable
 fun NuevoPlanoScreen(
     onClose: () -> Unit = {},
-    onCreatePlan: (widthCm: Int, lengthCm: Int, unit: String, shape: String) -> Unit = { _, _, _, _ -> }
+    onCreatePlan: (widthText: String, lengthText: String, unit: String, shape: String) -> Unit = { _, _, _, _ -> }
 ) {
     var widthText by rememberSaveable { mutableStateOf("320") }
     var lengthText by rememberSaveable { mutableStateOf("240") }
@@ -88,9 +87,7 @@ fun NuevoPlanoScreen(
     val selectedShape = RoomShape.valueOf(selectedShapeName)
 
     fun submitPlan() {
-        val widthCm = toCentimeters(widthText, selectedUnit, fallbackCm = 320)
-        val lengthCm = toCentimeters(lengthText, selectedUnit, fallbackCm = 240)
-        onCreatePlan(widthCm, lengthCm, selectedUnit, selectedShape.key)
+        onCreatePlan(widthText, lengthText, selectedUnit, selectedShape.key)
     }
 
     Surface(
@@ -537,25 +534,13 @@ private fun sanitizeMeasureInput(raw: String): String {
         for (ch in raw) {
             if (ch.isDigit()) {
                 append(ch)
-            } else if (ch == '.' && !dotSeen) {
+            } else if ((ch == '.' || ch == ',') && !dotSeen) {
                 dotSeen = true
-                append(ch)
+                append('.')
             }
             if (length >= 6) break
         }
     }
-}
-
-private fun toCentimeters(raw: String, unit: String, fallbackCm: Int): Int {
-    val parsed = raw.toDoubleOrNull() ?: return fallbackCm
-    if (parsed <= 0.0) return fallbackCm
-    val cm = when (unit) {
-        "m" -> parsed * 100.0
-        "mm" -> parsed / 10.0
-        "in" -> parsed * 2.54
-        else -> parsed
-    }
-    return cm.roundToInt().coerceAtLeast(1)
 }
 
 @Preview(

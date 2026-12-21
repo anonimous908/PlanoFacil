@@ -211,13 +211,13 @@ fun EditorTopChrome(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(EditorNavyBar)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 EditorModeTab(
                     label = stringResource(R.string.editor_mode_planta),
@@ -273,15 +273,18 @@ private fun EditorModeTab(
         contentColor = contentColor
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 12.5.sp,
+                    letterSpacing = (-0.2).sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
                 ),
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -409,13 +412,13 @@ fun ArchitecturalGridBackground(
     modifier: Modifier = Modifier
 ) {
     val baseColor = MaterialTheme.colorScheme.surfaceContainerLowest
-    val minorColor = MaterialTheme.colorScheme.surfaceContainer
-    val majorColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val minorColor = PlanoStatusColors.BlueprintGridMinor
+    val majorColor = PlanoStatusColors.BlueprintGridMajor
 
     Canvas(modifier = modifier.background(baseColor)) {
         val minorStep = 20.dp.toPx()
         val majorStep = 100.dp.toPx()
-        val strokePx = 1.dp.toPx()
+        val strokePx = 0.75.dp.toPx()
 
         var x = 0f
         while (x <= size.width) {
