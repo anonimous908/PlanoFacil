@@ -1,0 +1,98 @@
+<resources>
+    <!-- Editor Chrome -->
+    <string name="editor_default_project">Cocina Sra. López</string>
+    <string name="editor_default_subtitle">cm · Piso 1</string>
+    <string name="editor_back_projects">Ir a Proyectos</string>
+    <string name="editor_undo">Deshacer</string>
+    <string name="editor_redo">Rehacer</string>
+    <string name="editor_mode_planta">Planta 2D</string>
+    <string name="editor_mode_alzado">Alzado 2D</string>
+    <string name="editor_mode_3d">Vista 3D</string>
+    <string name="editor_action_walls">Muros</string>
+    <string name="editor_action_modules">Módulos</string>
+    <string name="editor_action_clearances">Holguras</string>
+    <string name="editor_action_export">Exportar</string>
+
+    <!-- Planta 2D -->
+    <string name="planta_metrics_default">Piso 7.68 m² · Muros 26.8 m²</string>
+    <string name="planta_preview_cd">Vista previa de Planta 2D</string>
+    <string name="planta_clearances_active">Holguras activas · 90 cm paso libre</string>
+
+    <!-- Alzado 2D -->
+    <string name="alzado_wall_north">Muro Norte</string>
+    <string name="alzado_wall_west">Muro Oeste</string>
+    <string name="alzado_material_pill">Melamina 18 mm</string>
+    <string name="alzado_preview_cd">Vista previa de Alzado 2D</string>
+    <string name="alzado_inspector_module">Alacena superior</string>
+    <string name="alzado_prop_width">Ancho</string>
+    <string name="alzado_prop_height">Alto</string>
+    <string name="alzado_prop_clearance">Despeje</string>
+    <string name="alzado_step_decrease">Disminuir medida</string>
+    <string name="alzado_step_increase">Aumentar medida</string>
+
+    <!-- Vista 3D -->
+    <string name="vista3d_preview_cd">Vista previa isométrica 3D</string>
+
+    <!-- Catálogo de módulos -->
+    <string name="catalog_back">Catálogo</string>
+    <string name="catalog_title">Agregar módulo</string>
+    <string name="catalog_close">Cerrar catálogo</string>
+    <string name="catalog_search_placeholder">Buscar módulo</string>
+    <string name="catalog_cat_all">Todas</string>
+    <string name="catalog_cat_kitchen">Cocina</string>
+    <string name="catalog_cat_construction">Construcción</string>
+    <string name="catalog_cat_bedroom">Recámara</string>
+    <string name="catalog_cat_bathroom">Baño</string>
+    <string name="catalog_cat_custom">Libre</string>
+    <string name="catalog_item_fridge">Refrigerador</string>
+    <string name="catalog_item_fridge_dim">80 × 70 cm</string>
+    <string name="catalog_item_sink">Tarja c/ escurridor</string>
+    <string name="catalog_item_sink_dim">80 × 60 cm</string>
+    <string name="catalog_item_stove">Estufa 4 quem.</string>
+    <string name="catalog_item_stove_dim">76 × 60 cm</string>
+    <string name="catalog_item_drawers">Cajonera baja</string>
+    <string name="catalog_item_drawers_dim">60 × 60 cm</string>
+    <string name="catalog_item_door">Puerta abatible</string>
+    <string name="catalog_item_door_dim">90 cm · 90°</string>
+    <string name="catalog_item_bed">Cama matrimonial</string>
+    <string name="catalog_item_bed_dim">190 × 135 cm</string>
+    <string name="catalog_item_wc">Inodoro (WC)</string>
+    <string name="catalog_item_wc_dim">70 × 40 cm</string>
+    <string name="catalog_item_custom">Caja libre</string>
+    <string name="catalog_item_custom_dim">A medida</string>
+
+    <!-- Editar módulo -->
+    <string name="edit_module_subtitle">Módulo seleccionado</string>
+    <string name="edit_module_title">Medidas exactas</string>
+    <string name="edit_module_delete">Borrar</string>
+    <string name="edit_module_close">Cerrar</string>
+    <string name="edit_module_width">Ancho</string>
+    <string name="edit_module_depth">Fondo</string>
+    <string name="edit_module_height">Alto</string>
+    <string name="edit_module_unit_cm">cm</string>
+    <string name="edit_module_opening_label">Apertura de puerta / holgura</string>
+    <string name="edit_module_opening_90">90°</string>
+    <string name="edit_module_opening_110">110°</string>
+    <string name="edit_module_opening_sliding">Corrediza</string>
+    <string name="edit_module_rotate_90">Girar 90°</string>
+    <string name="edit_module_flip_door">Girar puerta</string>
+    <string name="edit_module_duplicate">Duplicar</string>
+    <string name="edit_module_apply">Aplicar medidas</string>
+
+    <!-- Vista previa PDF -->
+    <string name="pdf_title">Vista previa PDF</string>
+    <string name="pdf_back">Volver</string>
+    <string name="pdf_share">Compartir</string>
+    <string name="pdf_company_monogram">CM</string>
+    <string name="pdf_company_name">CARPINTERÍA MODERNA</string>
+    <string name="pdf_company_contact">Tel. 55 1234 5678 · Plano #042</string>
+    <string name="pdf_status_no_clashes">Sin choques</string>
+    <string name="pdf_section_planta">PLANTA 2D · COCINA SRA. LÓPEZ</string>
+    <string name="pdf_section_planta_meta">320 × 240 cm · 7.68 m²</string>
+    <string name="pdf_section_alzado">ALZADO FRONTAL 2D</string>
+    <string name="pdf_section_alzado_meta">Vista limpia para cliente</string>
+    <string name="pdf_summary_main">Piso: 7.68 m² · Muros: 26.8 m²</string>
+    <string name="pdf_summary_sub">Melamina 18 mm · 6 módulos</string>
+    <string name="pdf_cta_whatsapp">Enviar PDF por WhatsApp</string>
+    <string name="pdf_share_summary">PlanoFácil · Cocina Sra. López (320 × 240 cm · 7.68 m² · Melamina 18 mm)</string>
+</resources>

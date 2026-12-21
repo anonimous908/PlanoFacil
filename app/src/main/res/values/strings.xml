@@ -1,17 +1,74 @@
 <resources>
+    <!-- Comunes -->
     <string name="app_name">PlanoFácil</string>
-    <string name="onboarding_tagline">Diseña espacios a medida</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_tagline">Planos 2D y 3D</string>
+    <string name="onboarding_illustration_desc">Ilustración 3D de espacio diseñado en PlanoFácil</string>
     <string name="onboarding_cta">Empezar</string>
 
+    <!-- Navegación inferior Home -->
     <string name="nav_projects">Proyectos</string>
     <string name="nav_templates">Plantillas</string>
     <string name="nav_settings">Ajustes</string>
 
+    <!-- Proyectos -->
+    <string name="projects_title">Proyectos</string>
+    <string name="projects_section_recent">Reciente</string>
+    <string name="projects_section_all">Todos los planos</string>
+    <string name="projects_new_fab">Nuevo plano</string>
+    <string name="projects_more_options_cd">Opciones de %1$s</string>
+    <string name="projects_action_open">Abrir plano</string>
+    <string name="projects_action_duplicate">Duplicar</string>
+    <string name="projects_preview_planta_cd">Planta 2D de %1$s</string>
+    <string name="projects_preview_3d_cd">Vista 3D de %1$s</string>
+    <string name="projects_preview_plan_cd">Plano de %1$s</string>
+    <string name="project_recent_title">Cocina Sra. López</string>
+    <string name="project_recent_meta">320 × 240 cm · Hoy</string>
+    <string name="project_bedroom_title">Recámara principal</string>
+    <string name="project_bedroom_meta">360 × 300 cm · 10.8 m² · Ayer</string>
+    <string name="project_house_title">Casa de 2 pisos</string>
+    <string name="project_house_meta">800 × 650 cm · 104 m² · 10 dic</string>
+    <string name="project_bath_title">Baño visitas</string>
+    <string name="project_bath_meta">210 × 150 cm · 3.15 m² · 8 dic</string>
+    <string name="project_study_title">Estudio en casa</string>
+    <string name="project_study_meta">340 × 280 cm · 9.52 m² · 5 dic</string>
+
+    <!-- Plantillas -->
+    <string name="templates_title">Plantillas</string>
+    <string name="templates_recommended">Plantillas recomendadas</string>
+    <string name="templates_new_blank_cd">Nuevo plano en blanco</string>
+    <string name="templates_preview_cd">Vista previa de %1$s</string>
+    <string name="templates_cat_all">Todas</string>
+    <string name="templates_cat_kitchens">Cocinas</string>
+    <string name="templates_cat_bedrooms">Recámaras</string>
+    <string name="templates_cat_closets">Clósets</string>
+    <string name="templates_cat_baths">Baños</string>
+    <string name="templates_cat_houses">Casas</string>
+    <string name="template_kitchen_l_title">Cocina en L</string>
+    <string name="template_kitchen_l_sub">Tarja, estufa, refri y paso libre verificado</string>
+    <string name="template_kitchen_l_meta">320 × 240 cm · 6 mód.</string>
+    <string name="template_bedroom_title">Recámara 3×3</string>
+    <string name="template_bedroom_sub">Cama matrimonial, clóset y abatimiento limpio</string>
+    <string name="template_bedroom_meta">300 × 300 cm · 4 mód.</string>
+    <string name="template_closet_title">Clóset vestidor</string>
+    <string name="template_closet_sub">Módulos enfrentados con pasillo cómodo</string>
+    <string name="template_closet_meta">260 × 180 cm · 5 mód.</string>
+    <string name="template_bath_title">Baño completo</string>
+    <string name="template_bath_sub">Regadera, sanitario y lavabo con holguras</string>
+    <string name="template_bath_meta">210 × 150 cm · 3 mód.</string>
+    <string name="template_kitchen_linear_title">Cocina lineal</string>
+    <string name="template_kitchen_linear_sub">Distribución compacta en un solo muro</string>
+    <string name="template_kitchen_linear_meta">300 × 210 cm · 4 mód.</string>
+    <string name="template_house_title">Casa 2 pisos</string>
+    <string name="template_house_sub">Planta baja y alta con núcleo de escalera</string>
+    <string name="template_house_meta">800 × 650 cm · 2 plantas</string>
+
+    <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_account_section">Cuenta</string>
-    <string name="settings_subscription">Suscripción</string>
-    <string name="settings_subscription_free">Gratis</string>
     <string name="settings_local_backup">Respaldo local</string>
+    <string name="settings_local_backup_saved">Respaldo local actualizado en el dispositivo</string>
     <string name="settings_preferences_section">Preferencias</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_appearance_light">Claro</string>
@@ -27,4 +84,16 @@
     <string name="settings_privacy_section">Privacidad y aplicación</string>
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_version">Versión</string>
+
+    <!-- Nuevo plano -->
+    <string name="new_plan_title">Nuevo plano</string>
+    <string name="new_plan_close_cd">Cerrar</string>
+    <string name="new_plan_confirm_cd">Confirmar y crear plano</string>
+    <string name="new_plan_width_label">Ancho:</string>
+    <string name="new_plan_length_label">Largo:</string>
+    <string name="new_plan_shape_section">Forma</string>
+    <string name="new_plan_shape_rectangular">Rectangular</string>
+    <string name="new_plan_shape_l">En L</string>
+    <string name="new_plan_shape_free">Libre</string>
+    <string name="new_plan_cta">Crear plano 2D</string>
 </resources>

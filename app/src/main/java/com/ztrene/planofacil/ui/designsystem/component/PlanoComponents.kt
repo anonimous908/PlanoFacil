@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,8 +53,11 @@ fun ScreenHeader(
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.5).sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() }
@@ -87,11 +91,14 @@ fun Eyebrow(
 }
 
 @Composable
-fun Hairline(modifier: Modifier = Modifier) {
+fun Hairline(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+) {
     HorizontalDivider(
         modifier = modifier,
         thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outlineVariant
+        color = color
     )
 }
 
@@ -102,15 +109,15 @@ fun PlanoCard(
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    val shape = MaterialTheme.shapes.medium
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh)
+    val shape = MaterialTheme.shapes.large
 
     if (onClick != null) {
         Surface(
             onClick = onClick,
             modifier = modifier,
             shape = shape,
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
             border = border
         ) {
             Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -119,7 +126,7 @@ fun PlanoCard(
         Surface(
             modifier = modifier,
             shape = shape,
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
             border = border
         ) {
             Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -184,13 +191,18 @@ fun StatusPill(
 }
 
 @Composable
-fun NavigationLabel(text: String) {
+fun NavigationLabel(
+    text: String,
+    fontWeight: FontWeight = FontWeight.SemiBold
+) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium.copy(
             fontFamily = FontFamily.SansSerif,
+            fontWeight = fontWeight,
             letterSpacing = 0.sp
         ),
-        maxLines = 1
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
     )
 }
