@@ -63,9 +63,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.domain.model.WorkshopHeader
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
 import com.ztrene.planofacil.ui.editor.chrome.EditorNavyBar
+import java.util.Locale
 
 private val PdfWhatsAppGreen = PlanoStatusColors.WhatsAppGreen
 private val PdfSuccessContainer = PlanoStatusColors.SuccessContainer
@@ -78,15 +80,21 @@ private val PdfDimBlue = Color(0xFF0037B0)
 fun VistaPreviaPdfScreen(
     modifier: Modifier = Modifier,
     projectTitle: String = stringResource(R.string.editor_default_project),
+    workshopHeader: WorkshopHeader = WorkshopHeader(
+        name = stringResource(R.string.pdf_company_name),
+        contact = stringResource(R.string.pdf_company_contact)
+    ),
+    planCode: String = stringResource(R.string.pdf_plan_code),
     hasCollision: Boolean = false,
     onBack: () -> Unit = {},
     onShare: () -> Unit = {},
     onSendWhatsApp: () -> Unit = {}
 ) {
+    val sanitizedWorkshop = workshopHeader.sanitized(defaultName = stringResource(R.string.pdf_company_name))
     val plantaHeader = if (projectTitle.equals(stringResource(R.string.editor_default_project), ignoreCase = true)) {
         stringResource(R.string.pdf_section_planta)
     } else {
-        "PLANTA 2D · ${projectTitle.uppercase()}"
+        "PLANTA 2D · ${projectTitle.uppercase(Locale.getDefault())}"
     }
 
     Scaffold(
@@ -233,7 +241,7 @@ fun VistaPreviaPdfScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = stringResource(R.string.pdf_company_monogram),
+                                text = sanitizedWorkshop.monogram(),
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.25.sp
@@ -247,7 +255,7 @@ fun VistaPreviaPdfScreen(
                             verticalArrangement = Arrangement.spacedBy(1.dp)
                         ) {
                             Text(
-                                text = stringResource(R.string.pdf_company_name),
+                                text = sanitizedWorkshop.name.uppercase(Locale.getDefault()),
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.15.sp,
@@ -258,7 +266,7 @@ fun VistaPreviaPdfScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = stringResource(R.string.pdf_company_contact),
+                                text = sanitizedWorkshop.formattedContactLine(planCode),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     lineHeight = 14.sp
                                 ),

@@ -67,7 +67,16 @@
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_account_section">Cuenta</string>
+    <string name="settings_account_section">Taller y respaldo</string>
+    <string name="settings_workshop_header">Membrete del PDF</string>
+    <string name="settings_workshop_dialog_title">Datos del taller para el PDF</string>
+    <string name="settings_workshop_name_label">Nombre del taller</string>
+    <string name="settings_workshop_name_placeholder">Ej. Carpintería Moderna</string>
+    <string name="settings_workshop_contact_label">Teléfono o contacto</string>
+    <string name="settings_workshop_contact_placeholder">Ej. Tel. 55 1234 5678</string>
+    <string name="settings_workshop_save">Guardar</string>
+    <string name="settings_workshop_cancel">Cancelar</string>
+    <string name="settings_workshop_saved_snackbar">Membrete del PDF actualizado</string>
     <string name="settings_local_backup">Respaldo local</string>
     <string name="settings_local_backup_saved">Respaldo local actualizado en el dispositivo</string>
     <string name="settings_preferences_section">Preferencias</string>

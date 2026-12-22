@@ -1,7 +1,9 @@
 package com.ztrene.planofacil.ui.home.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,9 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
@@ -26,9 +32,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,24 +49,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.BuildConfig
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.domain.model.WorkshopHeader
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 private enum class SettingsDialogType {
     NONE,
+    WORKSHOP_HEADER,
     FAQ,
     REPORT_ISSUE,
     PRIVACY
@@ -66,6 +79,11 @@ private enum class SettingsDialogType {
 
 @Composable
 fun AjustesScreen(
+    workshopHeader: WorkshopHeader = WorkshopHeader(
+        name = stringResource(R.string.pdf_company_name),
+        contact = stringResource(R.string.pdf_company_contact)
+    ),
+    onUpdateWorkshopHeader: (WorkshopHeader) -> Unit = {},
     onSelectTab: (Int) -> Unit = {}
 ) {
     val appearanceModes = listOf(
@@ -81,9 +99,13 @@ fun AjustesScreen(
     var languageIndex by rememberSaveable { mutableIntStateOf(0) }
     var activeDialogName by rememberSaveable { mutableStateOf(SettingsDialogType.NONE.name) }
     val activeDialog = SettingsDialogType.valueOf(activeDialogName)
+    var draftWorkshopName by rememberSaveable { mutableStateOf(workshopHeader.name) }
+    var draftWorkshopContact by rememberSaveable { mutableStateOf(workshopHeader.contact) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val defaultWorkshopName = stringResource(R.string.pdf_company_name)
+    val workshopSavedMessage = stringResource(R.string.settings_workshop_saved_snackbar)
     val backupSavedMessage = stringResource(R.string.settings_local_backup_saved)
     val playStoreSoonMessage = stringResource(R.string.settings_rate_app_snackbar)
     val reportPreparedMessage = stringResource(R.string.settings_report_sent_snackbar)
@@ -117,6 +139,17 @@ fun AjustesScreen(
 
             item(key = "group_account") {
                 SettingsSection(title = stringResource(R.string.settings_account_section)) {
+                    SettingsRow(
+                        icon = Icons.Outlined.Build,
+                        title = stringResource(R.string.settings_workshop_header),
+                        trailingValue = workshopHeader.name,
+                        onClick = {
+                            draftWorkshopName = workshopHeader.name
+                            draftWorkshopContact = workshopHeader.contact
+                            activeDialogName = SettingsDialogType.WORKSHOP_HEADER.name
+                        }
+                    )
+                    SettingsInsetDivider()
                     SettingsRow(
                         icon = Icons.Outlined.Refresh,
                         title = stringResource(R.string.settings_local_backup),
@@ -198,6 +231,115 @@ fun AjustesScreen(
     }
 
     when (activeDialog) {
+        SettingsDialogType.WORKSHOP_HEADER -> {
+            val previewHeader = WorkshopHeader(
+                name = draftWorkshopName,
+                contact = draftWorkshopContact
+            ).sanitized(defaultName = defaultWorkshopName)
+
+            AlertDialog(
+                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
+                title = { Text(text = stringResource(R.string.settings_workshop_dialog_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.primaryFixed),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = previewHeader.monogram(),
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = MaterialTheme.colorScheme.onPrimaryFixed
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                                ) {
+                                    Text(
+                                        text = previewHeader.name.uppercase(Locale.getDefault()),
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (previewHeader.contact.isNotEmpty()) {
+                                        Text(
+                                            text = previewHeader.contact,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = draftWorkshopName,
+                            onValueChange = { draftWorkshopName = it },
+                            label = { Text(text = stringResource(R.string.settings_workshop_name_label)) },
+                            placeholder = { Text(text = stringResource(R.string.settings_workshop_name_placeholder)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        OutlinedTextField(
+                            value = draftWorkshopContact,
+                            onValueChange = { draftWorkshopContact = it },
+                            label = { Text(text = stringResource(R.string.settings_workshop_contact_label)) },
+                            placeholder = { Text(text = stringResource(R.string.settings_workshop_contact_placeholder)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { activeDialogName = SettingsDialogType.NONE.name },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.settings_workshop_cancel))
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            onUpdateWorkshopHeader(previewHeader)
+                            activeDialogName = SettingsDialogType.NONE.name
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(workshopSavedMessage)
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(text = stringResource(R.string.settings_workshop_save))
+                    }
+                }
+            )
+        }
+
         SettingsDialogType.FAQ -> {
             AlertDialog(
                 onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
@@ -323,7 +465,9 @@ private fun SettingsRow(
                     text = trailingValue,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 156.dp)
                 )
             }
             if (onClick != null) {

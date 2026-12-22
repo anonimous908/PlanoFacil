@@ -87,9 +87,9 @@
     <string name="pdf_title">Vista previa PDF</string>
     <string name="pdf_back">Volver</string>
     <string name="pdf_share">Compartir</string>
-    <string name="pdf_company_monogram">CM</string>
-    <string name="pdf_company_name">CARPINTERÍA MODERNA</string>
-    <string name="pdf_company_contact">Tel. 55 1234 5678 · Plano #042</string>
+    <string name="pdf_company_name">Carpintería Moderna</string>
+    <string name="pdf_company_contact">Tel. 55 1234 5678</string>
+    <string name="pdf_plan_code">Plano #042</string>
     <string name="pdf_status_no_clashes">Sin choques</string>
     <string name="pdf_status_collision">1 choque puerta</string>
     <string name="pdf_section_planta">PLANTA 2D · COCINA SRA. LÓPEZ</string>

@@ -8,10 +8,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.ztrene.planofacil.domain.model.WorkshopHeader
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import com.ztrene.planofacil.ui.editor.alzado.Alzado2DScreen
 import com.ztrene.planofacil.ui.editor.catalog.CatalogoModulosScreen
@@ -63,12 +65,17 @@ private fun PlanoFacilApp() {
     val defaultUnit = stringResource(R.string.edit_module_unit_cm)
     val defaultAlacenaName = stringResource(R.string.alzado_inspector_module)
     val fridgeModuleName = stringResource(R.string.catalog_item_fridge)
+    val defaultWorkshopName = stringResource(R.string.pdf_company_name)
+    val defaultWorkshopContact = stringResource(R.string.pdf_company_contact)
 
     var currentScreen by remember { mutableStateOf(AppScreen.ONBOARDING) }
     var lastEditorScreen by remember { mutableStateOf(AppScreen.EDITOR_PLANTA) }
     var activeProjectTitle by remember { mutableStateOf(defaultProjectTitle) }
     var activeUnit by remember { mutableStateOf(defaultUnit) }
     var showClearances by remember { mutableStateOf(false) }
+    var workshopName by rememberSaveable { mutableStateOf(defaultWorkshopName) }
+    var workshopContact by rememberSaveable { mutableStateOf(defaultWorkshopContact) }
+    val workshopHeader = WorkshopHeader(name = workshopName, contact = workshopContact)
 
     // Pure UI display prop for the visual prototype preview (domain layer will supply real state)
     val previewHasCollision = true
@@ -159,6 +166,11 @@ private fun PlanoFacilApp() {
 
         AppScreen.AJUSTES -> {
             AjustesScreen(
+                workshopHeader = workshopHeader,
+                onUpdateWorkshopHeader = { updated ->
+                    workshopName = updated.name
+                    workshopContact = updated.contact
+                },
                 onSelectTab = navigateHomeTab
             )
         }
@@ -296,6 +308,7 @@ private fun PlanoFacilApp() {
         AppScreen.VISTA_PREVIA_PDF -> {
             VistaPreviaPdfScreen(
                 projectTitle = activeProjectTitle,
+                workshopHeader = workshopHeader,
                 hasCollision = previewHasCollision,
                 onBack = { currentScreen = lastEditorScreen }
             )
