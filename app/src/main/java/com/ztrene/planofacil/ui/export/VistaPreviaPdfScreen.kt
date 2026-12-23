@@ -41,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -63,10 +62,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
-import com.ztrene.planofacil.domain.model.WorkshopHeader
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
-import com.ztrene.planofacil.ui.editor.chrome.EditorNavyBar
 import java.util.Locale
 
 private val PdfWhatsAppGreen = PlanoStatusColors.WhatsAppGreen
@@ -75,22 +72,28 @@ private val PdfDeskBackground = PlanoStatusColors.NeutralDesk
 private val PdfWallInk = PlanoStatusColors.BlueprintWall
 private val PdfDetailInk = Color(0xFF334155)
 private val PdfDimBlue = Color(0xFF0037B0)
+private val WHITESPACE_REGEX = Regex("\\s+")
 
 @Composable
 fun VistaPreviaPdfScreen(
     modifier: Modifier = Modifier,
     projectTitle: String = stringResource(R.string.editor_default_project),
-    workshopHeader: WorkshopHeader = WorkshopHeader(
-        name = stringResource(R.string.pdf_company_name),
-        contact = stringResource(R.string.pdf_company_contact)
-    ),
+    workshopName: String = stringResource(R.string.pdf_company_name),
+    workshopContact: String = stringResource(R.string.pdf_company_contact),
     planCode: String = stringResource(R.string.pdf_plan_code),
     hasCollision: Boolean = false,
     onBack: () -> Unit = {},
     onShare: () -> Unit = {},
     onSendWhatsApp: () -> Unit = {}
 ) {
-    val sanitizedWorkshop = workshopHeader.sanitized(defaultName = stringResource(R.string.pdf_company_name))
+    val defaultWorkshopName = stringResource(R.string.pdf_company_name)
+    val cleanWorkshopName = workshopName.trim()
+        .replace(WHITESPACE_REGEX, " ")
+        .ifBlank { defaultWorkshopName.trim() }
+    val cleanWorkshopContact = workshopContact.trim().replace(WHITESPACE_REGEX, " ")
+    val contactLine = listOf(cleanWorkshopContact, planCode.trim())
+        .filter(String::isNotEmpty)
+        .joinToString(" · ")
     val plantaHeader = if (projectTitle.equals(stringResource(R.string.editor_default_project), ignoreCase = true)) {
         stringResource(R.string.pdf_section_planta)
     } else {
@@ -233,29 +236,12 @@ fun VistaPreviaPdfScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primaryFixed),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = sanitizedWorkshop.monogram(),
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.25.sp
-                                ),
-                                color = EditorNavyBar
-                            )
-                        }
-
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(1.dp)
                         ) {
                             Text(
-                                text = sanitizedWorkshop.name.uppercase(Locale.getDefault()),
+                                text = cleanWorkshopName.uppercase(Locale.getDefault()),
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.15.sp,
@@ -266,7 +252,7 @@ fun VistaPreviaPdfScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = sanitizedWorkshop.formattedContactLine(planCode),
+                                text = contactLine,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     lineHeight = 14.sp
                                 ),

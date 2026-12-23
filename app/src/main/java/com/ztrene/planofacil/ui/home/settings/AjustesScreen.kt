@@ -1,9 +1,7 @@
 package com.ztrene.planofacil.ui.home.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,7 +47,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,11 +60,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.BuildConfig
 import com.ztrene.planofacil.R
-import com.ztrene.planofacil.domain.model.WorkshopHeader
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import java.util.Locale
 import kotlinx.coroutines.launch
+
+private val WHITESPACE_REGEX = Regex("\\s+")
 
 private enum class SettingsDialogType {
     NONE,
@@ -79,11 +77,9 @@ private enum class SettingsDialogType {
 
 @Composable
 fun AjustesScreen(
-    workshopHeader: WorkshopHeader = WorkshopHeader(
-        name = stringResource(R.string.pdf_company_name),
-        contact = stringResource(R.string.pdf_company_contact)
-    ),
-    onUpdateWorkshopHeader: (WorkshopHeader) -> Unit = {},
+    workshopName: String = stringResource(R.string.pdf_company_name),
+    workshopContact: String = stringResource(R.string.pdf_company_contact),
+    onUpdateWorkshopHeader: (name: String, contact: String) -> Unit = { _, _ -> },
     onSelectTab: (Int) -> Unit = {}
 ) {
     val appearanceModes = listOf(
@@ -99,8 +95,8 @@ fun AjustesScreen(
     var languageIndex by rememberSaveable { mutableIntStateOf(0) }
     var activeDialogName by rememberSaveable { mutableStateOf(SettingsDialogType.NONE.name) }
     val activeDialog = SettingsDialogType.valueOf(activeDialogName)
-    var draftWorkshopName by rememberSaveable { mutableStateOf(workshopHeader.name) }
-    var draftWorkshopContact by rememberSaveable { mutableStateOf(workshopHeader.contact) }
+    var draftWorkshopName by rememberSaveable { mutableStateOf(workshopName) }
+    var draftWorkshopContact by rememberSaveable { mutableStateOf(workshopContact) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -142,10 +138,10 @@ fun AjustesScreen(
                     SettingsRow(
                         icon = Icons.Outlined.Build,
                         title = stringResource(R.string.settings_workshop_header),
-                        trailingValue = workshopHeader.name,
+                        trailingValue = workshopName,
                         onClick = {
-                            draftWorkshopName = workshopHeader.name
-                            draftWorkshopContact = workshopHeader.contact
+                            draftWorkshopName = workshopName
+                            draftWorkshopContact = workshopContact
                             activeDialogName = SettingsDialogType.WORKSHOP_HEADER.name
                         }
                     )
@@ -232,10 +228,10 @@ fun AjustesScreen(
 
     when (activeDialog) {
         SettingsDialogType.WORKSHOP_HEADER -> {
-            val previewHeader = WorkshopHeader(
-                name = draftWorkshopName,
-                contact = draftWorkshopContact
-            ).sanitized(defaultName = defaultWorkshopName)
+            val previewName = draftWorkshopName.trim()
+                .replace(WHITESPACE_REGEX, " ")
+                .ifBlank { defaultWorkshopName.trim() }
+            val previewContact = draftWorkshopContact.trim().replace(WHITESPACE_REGEX, " ")
 
             AlertDialog(
                 onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
@@ -247,50 +243,29 @@ fun AjustesScreen(
                             shape = RoundedCornerShape(10.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(MaterialTheme.colorScheme.primaryFixed),
-                                    contentAlignment = Alignment.Center
-                                ) {
+                                Text(
+                                    text = previewName.uppercase(Locale.getDefault()),
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (previewContact.isNotEmpty()) {
                                     Text(
-                                        text = previewHeader.monogram(),
-                                        style = MaterialTheme.typography.labelMedium.copy(
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onPrimaryFixed
-                                    )
-                                }
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(1.dp)
-                                ) {
-                                    Text(
-                                        text = previewHeader.name.uppercase(Locale.getDefault()),
-                                        style = MaterialTheme.typography.labelLarge.copy(
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        text = previewContact,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    if (previewHeader.contact.isNotEmpty()) {
-                                        Text(
-                                            text = previewHeader.contact,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
                                 }
                             }
                         }
@@ -326,7 +301,7 @@ fun AjustesScreen(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            onUpdateWorkshopHeader(previewHeader)
+                            onUpdateWorkshopHeader(previewName, previewContact)
                             activeDialogName = SettingsDialogType.NONE.name
                             coroutineScope.launch {
                                 snackbarHostState.showSnackbar(workshopSavedMessage)
