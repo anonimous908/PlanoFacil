@@ -23,16 +23,17 @@
     <string name="projects_preview_planta_cd">Planta 2D de %1$s</string>
     <string name="projects_preview_3d_cd">Vista 3D de %1$s</string>
     <string name="projects_preview_plan_cd">Plano de %1$s</string>
-    <string name="project_recent_title">Cocina Sra. López</string>
-    <string name="project_recent_meta">320 × 240 cm · Hoy</string>
-    <string name="project_bedroom_title">Recámara principal</string>
-    <string name="project_bedroom_meta">360 × 300 cm · 10.8 m² · Ayer</string>
-    <string name="project_house_title">Casa de 2 pisos</string>
-    <string name="project_house_meta">800 × 650 cm · 104 m² · 10 dic</string>
-    <string name="project_bath_title">Baño visitas</string>
-    <string name="project_bath_meta">210 × 150 cm · 3.15 m² · 8 dic</string>
-    <string name="project_study_title">Estudio en casa</string>
-    <string name="project_study_meta">340 × 280 cm · 9.52 m² · 5 dic</string>
+    <!-- TODO(refactor): datos de ejemplo hardcodeados para proyectos -->
+    <string name="demo_project_recent_title">Cocina Sra. López</string>
+    <string name="demo_project_recent_meta">320 × 240 cm · Hoy</string>
+    <string name="demo_project_bedroom_title">Recámara principal</string>
+    <string name="demo_project_bedroom_meta">360 × 300 cm · 10.8 m² · Ayer</string>
+    <string name="demo_project_house_title">Casa de 2 pisos</string>
+    <string name="demo_project_house_meta">800 × 650 cm · 104 m² · 10 dic</string>
+    <string name="demo_project_bath_title">Baño visitas</string>
+    <string name="demo_project_bath_meta">210 × 150 cm · 3.15 m² · 8 dic</string>
+    <string name="demo_project_study_title">Estudio en casa</string>
+    <string name="demo_project_study_meta">340 × 280 cm · 9.52 m² · 5 dic</string>
 
     <!-- Plantillas -->
     <string name="templates_title">Plantillas</string>
@@ -86,7 +87,6 @@
     <string name="settings_appearance_system">Sistema</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_spanish">Español</string>
-    <string name="settings_language_english">English</string>
     <string name="settings_support_section">Soporte</string>
     <string name="settings_faq">Preguntas frecuentes</string>
     <string name="settings_faq_body">• Todas las medidas se guardan en centímetros y puedes cambiar la unidad al crear un plano.\n• Activa Holguras en Planta 2D o revisa la Vista 3D para detectar choques de puertas.\n• Exporta tu lámina en PDF para compartirla por WhatsApp.</string>
