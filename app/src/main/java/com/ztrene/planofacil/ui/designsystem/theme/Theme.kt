@@ -3,6 +3,8 @@ package com.ztrene.planofacil.ui.designsystem.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 
 private val PlanoLightColorScheme = lightColorScheme(
     primary = PlanoLightPrimary,
@@ -55,14 +57,24 @@ private val PlanoLightColorScheme = lightColorScheme(
     onTertiaryFixedVariant = PlanoLightOnTertiaryFixedVariant
 )
 
+/** Acceso centralizado a los tokens extendidos de PlanoFácil. */
+internal object PlanoFacilThemeDefaults {
+    val extendedColors: PlanoExtendedColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalPlanoExtendedColors.current
+}
+
 @Composable
-fun PlanoFacilTheme(
+internal fun PlanoFacilTheme(
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = PlanoLightColorScheme,
-        shapes = PlanoShapes,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalPlanoExtendedColors provides PlanoLightExtendedColors
+    ) {
+        MaterialTheme(
+            colorScheme = PlanoLightColorScheme,
+            content = content
+        )
+    }
 }

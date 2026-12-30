@@ -1,9 +1,9 @@
 package com.ztrene.planofacil.ui.home.newplan
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -42,57 +44,60 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.MeasurementUnit
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
-import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
 
-private val UnitOptions = listOf("cm", "m", "mm", "in")
-
-private enum class RoomShape(val key: String, @param:StringRes val labelRes: Int) {
-    RECTANGULAR("Rectangular", R.string.new_plan_shape_rectangular),
-    L_SHAPE("En L", R.string.new_plan_shape_l),
-    FREE("Libre", R.string.new_plan_shape_free)
+private enum class RoomShape(
+    @param:StringRes val labelRes: Int,
+    @param:DrawableRes val iconRes: Int
+) {
+    RECTANGULAR(R.string.new_plan_shape_rectangular, R.drawable.ic_shape_rectangular),
+    L_SHAPE(R.string.new_plan_shape_l, R.drawable.ic_shape_l),
+    FREE(R.string.new_plan_shape_free, R.drawable.ic_shape_free)
 }
 
 @Composable
-fun NuevoPlanoScreen(
-    onClose: () -> Unit = {},
-    onCreatePlan: (widthText: String, lengthText: String, unit: String, shape: String) -> Unit = { _, _, _, _ -> }
+internal fun NuevoPlanoScreen(
+    onClose: () -> Unit,
+    onCreatePlan: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var widthText by rememberSaveable { mutableStateOf("320") }
-    var lengthText by rememberSaveable { mutableStateOf("240") }
-    var selectedUnit by rememberSaveable { mutableStateOf("cm") }
+    var widthText by rememberSaveable { mutableStateOf("") }
+    var lengthText by rememberSaveable { mutableStateOf("") }
+    var selectedUnitName by rememberSaveable { mutableStateOf(MeasurementUnit.CM.name) }
     var selectedShapeName by rememberSaveable { mutableStateOf(RoomShape.RECTANGULAR.name) }
-    val selectedShape = RoomShape.valueOf(selectedShapeName)
 
-    fun submitPlan() {
-        onCreatePlan(widthText, lengthText, selectedUnit, selectedShape.key)
-    }
+    val selectedUnit = MeasurementUnit.entries.firstOrNull {
+        it.name == selectedUnitName
+    } ?: MeasurementUnit.CM
+    val selectedShape = RoomShape.entries.firstOrNull {
+        it.name == selectedShapeName
+    } ?: RoomShape.RECTANGULAR
+
+    val backdropColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = PlanoStatusColors.StudioBackdrop
+        modifier = modifier.fillMaxSize(),
+        color = backdropColor
     ) {
         Column(
             modifier = Modifier
@@ -100,7 +105,6 @@ fun NuevoPlanoScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .imePadding()
         ) {
-            // Cabecera estilo Todoist: X circular, título centrado, ✓ circular azul
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -138,7 +142,7 @@ fun NuevoPlanoScreen(
                 )
 
                 Surface(
-                    onClick = ::submitPlan,
+                    onClick = onCreatePlan,
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -162,7 +166,6 @@ fun NuevoPlanoScreen(
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Tarjeta agrupada estilo iOS: Ancho, Largo y selector de unidad
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
@@ -173,9 +176,8 @@ fun NuevoPlanoScreen(
                         NumericMeasureRow(
                             label = stringResource(R.string.new_plan_width_label),
                             value = widthText,
-                            onValueChange = { next ->
-                                widthText = sanitizeMeasureInput(next)
-                            }
+                            imeAction = ImeAction.Next,
+                            onValueChange = { widthText = it }
                         )
                         HorizontalDivider(
                             thickness = 1.dp,
@@ -184,9 +186,8 @@ fun NuevoPlanoScreen(
                         NumericMeasureRow(
                             label = stringResource(R.string.new_plan_length_label),
                             value = lengthText,
-                            onValueChange = { next ->
-                                lengthText = sanitizeMeasureInput(next)
-                            }
+                            imeAction = ImeAction.Done,
+                            onValueChange = { lengthText = it }
                         )
                         HorizontalDivider(
                             thickness = 1.dp,
@@ -194,16 +195,16 @@ fun NuevoPlanoScreen(
                         )
                         UnitSelectorRow(
                             selectedUnit = selectedUnit,
-                            onSelectUnit = { selectedUnit = it },
+                            onSelectUnit = { selectedUnitName = it.name },
                             modifier = Modifier.padding(vertical = 10.dp)
                         )
                     }
                 }
 
-                // Sección Forma
                 Text(
                     text = stringResource(R.string.new_plan_shape_section),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .padding(start = 6.dp)
@@ -219,6 +220,7 @@ fun NuevoPlanoScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .selectableGroup()
                             .padding(horizontal = 12.dp, vertical = 18.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -236,20 +238,15 @@ fun NuevoPlanoScreen(
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            // CTA principal fijo al fondo
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(PlanoStatusColors.StudioBackdrop)
+                    .background(backdropColor)
                     .padding(horizontal = 18.dp, vertical = 14.dp)
             ) {
                 Button(
-                    onClick = ::submitPlan,
+                    onClick = onCreatePlan,
                     shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
                     elevation = ButtonDefaults.buttonElevation(
                         defaultElevation = 4.dp,
                         pressedElevation = 2.dp
@@ -260,7 +257,8 @@ fun NuevoPlanoScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.new_plan_cta),
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -272,10 +270,12 @@ fun NuevoPlanoScreen(
 private fun NumericMeasureRow(
     label: String,
     value: String,
-    onValueChange: (String) -> Unit
+    imeAction: ImeAction,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 54.dp)
             .padding(vertical = 4.dp),
@@ -284,14 +284,18 @@ private fun NumericMeasureRow(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Decimal,
+                imeAction = imeAction
+            ),
             textStyle = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -308,6 +312,14 @@ private fun NumericMeasureRow(
                         .heightIn(min = 48.dp),
                     contentAlignment = Alignment.CenterEnd
                 ) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.new_plan_measure_placeholder),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
                     innerTextField()
                 }
             }
@@ -317,8 +329,8 @@ private fun NumericMeasureRow(
 
 @Composable
 private fun UnitSelectorRow(
-    selectedUnit: String,
-    onSelectUnit: (String) -> Unit,
+    selectedUnit: MeasurementUnit,
+    onSelectUnit: (MeasurementUnit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -329,10 +341,11 @@ private fun UnitSelectorRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .selectableGroup()
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            UnitOptions.forEach { unit ->
+            MeasurementUnit.entries.forEach { unit ->
                 val isSelected = unit == selectedUnit
                 Surface(
                     onClick = { onSelectUnit(unit) },
@@ -350,10 +363,9 @@ private fun UnitSelectorRow(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = unit,
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
-                            ),
+                            text = unit.symbol,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                             color = if (isSelected) {
                                 MaterialTheme.colorScheme.onPrimaryFixed
                             } else {
@@ -374,27 +386,26 @@ private fun ShapeOptionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val activeFill = MaterialTheme.colorScheme.primaryFixed
-    val activeStroke = MaterialTheme.colorScheme.primary
-    val inactiveFill = MaterialTheme.colorScheme.surfaceContainerLow
-    val inactiveStroke = MaterialTheme.colorScheme.outline
-    val inactiveGuide = MaterialTheme.colorScheme.outlineVariant
-
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .semantics { this.selected = selected }
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
             .heightIn(min = 98.dp)
             .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        RoomShapeSchematic(
-            shape = shape,
-            fillColor = if (selected) activeFill else inactiveFill,
-            strokeColor = if (selected) activeStroke else inactiveStroke,
-            guideColor = if (selected) activeStroke else inactiveGuide
+        Image(
+            painter = painterResource(shape.iconRes),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .size(width = 64.dp, height = 56.dp)
+                .alpha(if (selected) 1f else 0.45f)
         )
 
         Surface(
@@ -403,9 +414,8 @@ private fun ShapeOptionCard(
         ) {
             Text(
                 text = stringResource(shape.labelRes),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold
-                ),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                 color = if (selected) {
                     MaterialTheme.colorScheme.onPrimary
                 } else {
@@ -414,131 +424,6 @@ private fun ShapeOptionCard(
                 maxLines = 1,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
             )
-        }
-    }
-}
-
-@Composable
-private fun RoomShapeSchematic(
-    shape: RoomShape,
-    fillColor: Color,
-    strokeColor: Color,
-    guideColor: Color
-) {
-    Canvas(modifier = Modifier.size(width = 64.dp, height = 56.dp)) {
-        val sx = size.width / 64f
-        val sy = size.height / 56f
-        val dashed = PathEffect.dashPathEffect(floatArrayOf(3f * sx, 3f * sx))
-        val freeDashed = PathEffect.dashPathEffect(floatArrayOf(4f * sx, 2.5f * sx))
-
-        when (shape) {
-            RoomShape.RECTANGULAR -> {
-                val topLeft = Offset(8f * sx, 10f * sy)
-                val rectSize = Size(48f * sx, 36f * sy)
-                val corner = CornerRadius(3f * sx, 3f * sy)
-                drawRoundRect(color = fillColor, topLeft = topLeft, size = rectSize, cornerRadius = corner)
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = topLeft,
-                    size = rectSize,
-                    cornerRadius = corner,
-                    style = Stroke(width = 2.4f * sx)
-                )
-                // Línea interior punteada
-                drawLine(
-                    color = guideColor,
-                    start = Offset(16f * sx, 20f * sy),
-                    end = Offset(48f * sx, 20f * sy),
-                    strokeWidth = 1.4f * sx,
-                    pathEffect = dashed
-                )
-                // Cota superior
-                drawLine(guideColor, Offset(8f * sx, 5f * sy), Offset(56f * sx, 5f * sy), strokeWidth = 1.4f * sx)
-                drawLine(guideColor, Offset(8f * sx, 3f * sy), Offset(8f * sx, 7f * sy), strokeWidth = 1.4f * sx)
-                drawLine(guideColor, Offset(56f * sx, 3f * sy), Offset(56f * sx, 7f * sy), strokeWidth = 1.4f * sx)
-                // Cota derecha
-                drawLine(guideColor, Offset(60f * sx, 10f * sy), Offset(60f * sx, 46f * sy), strokeWidth = 1.4f * sx)
-                drawLine(guideColor, Offset(58f * sx, 10f * sy), Offset(62f * sx, 10f * sy), strokeWidth = 1.4f * sx)
-                drawLine(guideColor, Offset(58f * sx, 46f * sy), Offset(62f * sx, 46f * sy), strokeWidth = 1.4f * sx)
-            }
-
-            RoomShape.L_SHAPE -> {
-                val path = Path().apply {
-                    moveTo(12f * sx, 10f * sy)
-                    lineTo(52f * sx, 10f * sy)
-                    lineTo(52f * sx, 28f * sy)
-                    lineTo(34f * sx, 28f * sy)
-                    lineTo(34f * sx, 46f * sy)
-                    lineTo(12f * sx, 46f * sy)
-                    close()
-                }
-                drawPath(path = path, color = fillColor)
-                drawPath(
-                    path = path,
-                    color = strokeColor,
-                    style = Stroke(width = 2.2f * sx, join = StrokeJoin.Round)
-                )
-                drawLine(
-                    color = guideColor,
-                    start = Offset(12f * sx, 28f * sy),
-                    end = Offset(34f * sx, 28f * sy),
-                    strokeWidth = 1.4f * sx,
-                    pathEffect = dashed
-                )
-                // Cota superior
-                drawLine(guideColor, Offset(12f * sx, 5f * sy), Offset(52f * sx, 5f * sy), strokeWidth = 1.4f * sx)
-                drawLine(guideColor, Offset(12f * sx, 3f * sy), Offset(12f * sx, 7f * sy), strokeWidth = 1.4f * sx)
-                drawLine(guideColor, Offset(52f * sx, 3f * sy), Offset(52f * sx, 7f * sy), strokeWidth = 1.4f * sx)
-            }
-
-            RoomShape.FREE -> {
-                val points = listOf(
-                    Offset(14f * sx, 14f * sy),
-                    Offset(46f * sx, 10f * sy),
-                    Offset(54f * sx, 32f * sy),
-                    Offset(38f * sx, 46f * sy),
-                    Offset(12f * sx, 40f * sy)
-                )
-                val path = Path().apply {
-                    moveTo(points[0].x, points[0].y)
-                    for (i in 1 until points.size) {
-                        lineTo(points[i].x, points[i].y)
-                    }
-                    close()
-                }
-                drawPath(path = path, color = fillColor)
-                drawPath(
-                    path = path,
-                    color = strokeColor,
-                    style = Stroke(
-                        width = 2.2f * sx,
-                        join = StrokeJoin.Round,
-                        pathEffect = freeDashed
-                    )
-                )
-                points.forEach { vertex ->
-                    drawCircle(
-                        color = strokeColor,
-                        radius = 3f * sx,
-                        center = vertex
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun sanitizeMeasureInput(raw: String): String {
-    var dotSeen = false
-    return buildString {
-        for (ch in raw) {
-            if (ch.isDigit()) {
-                append(ch)
-            } else if ((ch == '.' || ch == ',') && !dotSeen) {
-                dotSeen = true
-                append('.')
-            }
-            if (length >= 6) break
         }
     }
 }
@@ -558,6 +443,9 @@ private fun sanitizeMeasureInput(raw: String): String {
 @Composable
 private fun NuevoPlanoPreview() {
     PlanoFacilTheme {
-        NuevoPlanoScreen()
+        NuevoPlanoScreen(
+            onClose = {},
+            onCreatePlan = {}
+        )
     }
 }

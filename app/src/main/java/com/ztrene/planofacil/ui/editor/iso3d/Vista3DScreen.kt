@@ -1,7 +1,6 @@
 package com.ztrene.planofacil.ui.editor.iso3d
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,56 +22,45 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.EditorMode
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
-import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
+import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilThemeDefaults
 import com.ztrene.planofacil.ui.editor.chrome.BlendedBlueprintImage
 import com.ztrene.planofacil.ui.editor.chrome.EditorBottomAction
-import com.ztrene.planofacil.ui.editor.chrome.EditorMode
 import com.ztrene.planofacil.ui.editor.chrome.EditorScaffold
 
 @Composable
-fun Vista3DScreen(
+internal fun Vista3DScreen(
+    onBack: () -> Unit,
+    onSelectMode: (EditorMode) -> Unit,
+    onOpenCatalog: () -> Unit,
+    onOpenClearances: () -> Unit,
+    onOpenEditModule: () -> Unit,
+    onExportPdf: () -> Unit,
     modifier: Modifier = Modifier,
-    projectTitle: String = stringResource(R.string.editor_default_project),
-    projectSubtitle: String = stringResource(R.string.editor_default_subtitle),
-    hasCollision: Boolean = true,
-    onBack: () -> Unit = {},
-    onUndo: () -> Unit = {},
-    onRedo: () -> Unit = {},
-    onSelectMode: (EditorMode) -> Unit = {},
-    onOpenCatalog: () -> Unit = {},
-    onOpenClearances: () -> Unit = {},
-    onInspectCollision: () -> Unit = {},
-    onExportPdf: () -> Unit = {}
+    hasCollision: Boolean = false
 ) {
-    val studioBackdrop = PlanoStatusColors.StudioBackdrop
+    val studioBackdrop = MaterialTheme.colorScheme.surfaceContainerLow
+    val extendedColors = PlanoFacilThemeDefaults.extendedColors
 
     EditorScaffold(
-        selectedMode = EditorMode.VISTA_3D,
+        selectedMode = EditorMode.VIEW_3D,
         modifier = modifier,
-        projectTitle = projectTitle,
-        projectSubtitle = projectSubtitle,
-        selectedBottomAction = EditorBottomAction.MUROS,
+        selectedBottomAction = EditorBottomAction.WALLS,
         containerColor = studioBackdrop,
         onBack = onBack,
-        onUndo = onUndo,
-        onRedo = onRedo,
         onSelectMode = onSelectMode,
         onBottomAction = { action ->
             when (action) {
-                EditorBottomAction.MUROS -> onSelectMode(EditorMode.PLANTA_2D)
-                EditorBottomAction.MODULOS -> onOpenCatalog()
-                EditorBottomAction.HOLGURAS -> onOpenClearances()
-                EditorBottomAction.EXPORTAR -> onExportPdf()
+                EditorBottomAction.WALLS -> onSelectMode(EditorMode.PLAN_2D)
+                EditorBottomAction.MODULES -> onOpenCatalog()
+                EditorBottomAction.CLEARANCES -> onOpenClearances()
+                EditorBottomAction.EXPORT -> onExportPdf()
             }
         }
     ) { innerPadding ->
@@ -90,7 +78,7 @@ fun Vista3DScreen(
                         enabled = hasCollision,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClick = onInspectCollision
+                        onClick = onOpenEditModule
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -100,21 +88,17 @@ fun Vista3DScreen(
                     modifier = Modifier.fillMaxSize(),
                     boostWhiteKeying = true
                 )
-
-                if (hasCollision) {
-                    CollisionVolume3DOverlay(modifier = Modifier.fillMaxSize())
-                }
             }
 
             if (hasCollision) {
                 Surface(
-                    onClick = onInspectCollision,
+                    onClick = onOpenEditModule,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .defaultMinSize(minHeight = 48.dp),
                     shape = CircleShape,
-                    color = PlanoStatusColors.CollisionContainer,
-                    border = BorderStroke(1.dp, PlanoStatusColors.CollisionRed),
+                    color = extendedColors.collisionContainer,
+                    border = BorderStroke(1.dp, extendedColors.collision),
                     shadowElevation = 3.dp
                 ) {
                     Row(
@@ -125,15 +109,14 @@ fun Vista3DScreen(
                         Icon(
                             imageVector = Icons.Filled.Warning,
                             contentDescription = null,
-                            tint = PlanoStatusColors.CollisionRed,
+                            tint = extendedColors.collision,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = stringResource(R.string.editor_collision_fridge),
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = PlanoStatusColors.OnCollisionContainer
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = extendedColors.onCollisionContainer
                         )
                     }
                 }
@@ -142,88 +125,18 @@ fun Vista3DScreen(
     }
 }
 
-@Composable
-private fun CollisionVolume3DOverlay(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        // Isometric 3D translucent red collision volume over the refrigerator/door swing clash zone
-        val cx = size.width * 0.30f
-        val cy = size.height * 0.54f
-        val dx = size.width * 0.085f
-        val dy = size.width * 0.048f
-        val h = size.height * 0.135f
-
-        val topTop = Offset(cx, cy - h - dy)
-        val topRight = Offset(cx + dx, cy - h)
-        val topBottom = Offset(cx, cy - h + dy)
-        val topLeft = Offset(cx - dx, cy - h)
-
-        val botRight = Offset(cx + dx, cy)
-        val botBottom = Offset(cx, cy + dy)
-        val botLeft = Offset(cx - dx, cy)
-
-        val topFace = Path().apply {
-            moveTo(topTop.x, topTop.y)
-            lineTo(topRight.x, topRight.y)
-            lineTo(topBottom.x, topBottom.y)
-            lineTo(topLeft.x, topLeft.y)
-            close()
-        }
-        val leftFace = Path().apply {
-            moveTo(topLeft.x, topLeft.y)
-            lineTo(topBottom.x, topBottom.y)
-            lineTo(botBottom.x, botBottom.y)
-            lineTo(botLeft.x, botLeft.y)
-            close()
-        }
-        val rightFace = Path().apply {
-            moveTo(topBottom.x, topBottom.y)
-            lineTo(topRight.x, topRight.y)
-            lineTo(botRight.x, botRight.y)
-            lineTo(botBottom.x, botBottom.y)
-            close()
-        }
-        val outerSilhouette = Path().apply {
-            moveTo(topTop.x, topTop.y)
-            lineTo(topRight.x, topRight.y)
-            lineTo(botRight.x, botRight.y)
-            lineTo(botBottom.x, botBottom.y)
-            lineTo(botLeft.x, botLeft.y)
-            lineTo(topLeft.x, topLeft.y)
-            close()
-        }
-
-        drawPath(topFace, color = PlanoStatusColors.CollisionFill)
-        drawPath(leftFace, color = PlanoStatusColors.CollisionFill.copy(alpha = 0.36f))
-        drawPath(rightFace, color = PlanoStatusColors.CollisionFill.copy(alpha = 0.24f))
-
-        clipPath(outerSilhouette) {
-            val step = 10.dp.toPx()
-            val minX = cx - dx - h
-            val maxX = cx + dx + h
-            var hx = minX
-            while (hx < maxX) {
-                drawLine(
-                    color = PlanoStatusColors.CollisionRed.copy(alpha = 0.45f),
-                    start = Offset(hx, cy + dy + 8f),
-                    end = Offset(hx + h, cy - h - dy - 8f),
-                    strokeWidth = 1.2.dp.toPx()
-                )
-                hx += step
-            }
-        }
-
-        val borderPx = 2.dp.toPx()
-        drawPath(outerSilhouette, color = PlanoStatusColors.CollisionRed, style = Stroke(borderPx))
-        drawLine(PlanoStatusColors.CollisionRed, topLeft, topBottom, 1.4.dp.toPx())
-        drawLine(PlanoStatusColors.CollisionRed, topRight, topBottom, 1.4.dp.toPx())
-        drawLine(PlanoStatusColors.CollisionRed, topBottom, botBottom, 1.4.dp.toPx())
-    }
-}
-
 @Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun Vista3DScreenPreview() {
     PlanoFacilTheme {
-        Vista3DScreen()
+        Vista3DScreen(
+            hasCollision = true,
+            onBack = {},
+            onSelectMode = {},
+            onOpenCatalog = {},
+            onOpenClearances = {},
+            onOpenEditModule = {},
+            onExportPdf = {}
+        )
     }
 }

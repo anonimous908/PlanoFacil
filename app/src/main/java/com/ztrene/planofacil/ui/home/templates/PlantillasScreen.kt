@@ -1,7 +1,9 @@
 package com.ztrene.planofacil.ui.home.templates
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,12 +34,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -48,9 +51,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.HomeTab
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
-import com.ztrene.planofacil.ui.designsystem.component.RoomPlanThumbnail2D
-import com.ztrene.planofacil.ui.designsystem.component.RoomThumbType
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
 private enum class TemplateCategory(@param:StringRes val labelRes: Int) {
@@ -68,83 +70,92 @@ private data class TemplateItem(
     @param:StringRes val subtitleRes: Int,
     val category: TemplateCategory,
     @param:StringRes val metaRes: Int,
-    val thumbType: RoomThumbType
+    @param:DrawableRes val previewRes: Int
 )
 
 private val RecommendedTemplates = listOf(
     TemplateItem(
-        id = "cocina-en-l",
+        id = "kitchen-l",
         titleRes = R.string.template_kitchen_l_title,
         subtitleRes = R.string.template_kitchen_l_sub,
         category = TemplateCategory.KITCHENS,
         metaRes = R.string.template_kitchen_l_meta,
-        thumbType = RoomThumbType.KITCHEN_L
+        previewRes = R.drawable.preview_planta_2d
     ),
     TemplateItem(
-        id = "recamara-3x3",
+        id = "bedroom-3x3",
         titleRes = R.string.template_bedroom_title,
         subtitleRes = R.string.template_bedroom_sub,
         category = TemplateCategory.BEDROOMS,
         metaRes = R.string.template_bedroom_meta,
-        thumbType = RoomThumbType.BEDROOM_3X3
+        previewRes = R.drawable.thumb_bedroom_3x3
     ),
     TemplateItem(
-        id = "closet-vestidor",
+        id = "closet-walkin",
         titleRes = R.string.template_closet_title,
         subtitleRes = R.string.template_closet_sub,
         category = TemplateCategory.CLOSETS,
         metaRes = R.string.template_closet_meta,
-        thumbType = RoomThumbType.CLOSET_WALKIN
+        previewRes = R.drawable.thumb_closet_walkin
     ),
     TemplateItem(
-        id = "bano-completo",
+        id = "bath-full",
         titleRes = R.string.template_bath_title,
         subtitleRes = R.string.template_bath_sub,
         category = TemplateCategory.BATHS,
         metaRes = R.string.template_bath_meta,
-        thumbType = RoomThumbType.BATH_FULL
+        previewRes = R.drawable.thumb_bath_full
     ),
     TemplateItem(
-        id = "cocina-lineal",
+        id = "kitchen-linear",
         titleRes = R.string.template_kitchen_linear_title,
         subtitleRes = R.string.template_kitchen_linear_sub,
         category = TemplateCategory.KITCHENS,
         metaRes = R.string.template_kitchen_linear_meta,
-        thumbType = RoomThumbType.KITCHEN_LINEAR
+        previewRes = R.drawable.thumb_kitchen_linear
     ),
     TemplateItem(
-        id = "casa-2-pisos",
+        id = "house-2f",
         titleRes = R.string.template_house_title,
         subtitleRes = R.string.template_house_sub,
         category = TemplateCategory.HOUSES,
         metaRes = R.string.template_house_meta,
-        thumbType = RoomThumbType.HOUSE_2F
+        previewRes = R.drawable.thumb_house_2f
     )
 )
 
 @Composable
-fun PlantillasScreen(
-    onUseTemplate: (String) -> Unit = {},
-    onSelectTab: (Int) -> Unit = {}
+internal fun PlantillasScreen(
+    onUseTemplate: () -> Unit,
+    onNewPlan: () -> Unit,
+    onSelectTab: (HomeTab) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var selectedCategoryName by rememberSaveable { mutableStateOf(TemplateCategory.ALL.name) }
-    val selectedCategory = TemplateCategory.valueOf(selectedCategoryName)
-    val newBlankTitle = stringResource(R.string.templates_new_blank_title)
+    val selectedCategory = TemplateCategory.entries.firstOrNull {
+        it.name == selectedCategoryName
+    } ?: TemplateCategory.ALL
 
-    val filteredTemplates = if (selectedCategory == TemplateCategory.ALL) {
-        RecommendedTemplates
-    } else {
-        RecommendedTemplates.filter { it.category == selectedCategory }
+    val filteredTemplates = remember(selectedCategory) {
+        if (selectedCategory == TemplateCategory.ALL) {
+            RecommendedTemplates
+        } else {
+            RecommendedTemplates.filter { it.category == selectedCategory }
+        }
     }
 
     Scaffold(
+        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         bottomBar = {
-            HomeBottomBar(selectedTab = 1, onSelectTab = onSelectTab)
+            HomeBottomBar(
+                selectedTab = HomeTab.TEMPLATES,
+                onSelectTab = onSelectTab
+            )
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { onUseTemplate(newBlankTitle) },
+                onClick = onNewPlan,
                 shape = RoundedCornerShape(18.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -184,10 +195,9 @@ fun PlantillasScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(TemplateCategory.entries, key = { it.name }) { category ->
-                        val isSelected = category == selectedCategory
                         CategoryFilterPill(
                             label = stringResource(category.labelRes),
-                            selected = isSelected,
+                            selected = category == selectedCategory,
                             onClick = { selectedCategoryName = category.name }
                         )
                     }
@@ -197,7 +207,8 @@ fun PlantillasScreen(
             item(key = "subheading") {
                 Text(
                     text = stringResource(R.string.templates_recommended),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
@@ -208,7 +219,7 @@ fun PlantillasScreen(
             items(filteredTemplates, key = { it.id }) { template ->
                 TemplateSplitCard(
                     template = template,
-                    onClick = { resolvedTitle -> onUseTemplate(resolvedTitle) },
+                    onClick = onUseTemplate,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
             }
@@ -220,7 +231,8 @@ fun PlantillasScreen(
 private fun CategoryFilterPill(
     label: String,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val containerColor = if (selected) {
         MaterialTheme.colorScheme.primaryFixed
@@ -238,11 +250,9 @@ private fun CategoryFilterPill(
         shape = RoundedCornerShape(14.dp),
         color = containerColor,
         contentColor = contentColor,
-        modifier = Modifier
+        modifier = modifier
             .heightIn(min = 48.dp)
-            .semantics {
-                this.selected = selected
-            }
+            .semantics { this.selected = selected }
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
@@ -258,7 +268,8 @@ private fun CategoryFilterPill(
             }
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1
             )
         }
@@ -268,14 +279,13 @@ private fun CategoryFilterPill(
 @Composable
 private fun TemplateSplitCard(
     template: TemplateItem,
-    onClick: (String) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = stringResource(template.titleRes)
-    val previewCd = stringResource(R.string.templates_preview_cd, title)
 
     Surface(
-        onClick = { onClick(title) },
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -285,27 +295,31 @@ private fun TemplateSplitCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(166.dp)
+                .heightIn(min = 166.dp)
         ) {
             Box(
                 modifier = Modifier
                     .width(136.dp)
-                    .fillMaxHeight()
+                    .heightIn(min = 166.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 146.dp),
                     shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     shadowElevation = 2.dp
                 ) {
-                    RoomPlanThumbnail2D(
-                        roomType = template.thumbType,
+                    Image(
+                        painter = painterResource(template.previewRes),
+                        contentDescription = stringResource(R.string.templates_preview_cd, title),
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
-                            .semantics { contentDescription = previewCd }
+                            .padding(4.dp)
                     )
                 }
             }
@@ -343,7 +357,8 @@ private fun TemplateSplitCard(
                 ) {
                     Text(
                         text = stringResource(template.category.labelRes),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1
                     )
@@ -375,6 +390,10 @@ private fun TemplateSplitCard(
 @Composable
 private fun PlantillasPreview() {
     PlanoFacilTheme {
-        PlantillasScreen()
+        PlantillasScreen(
+            onUseTemplate = {},
+            onNewPlan = {},
+            onSelectTab = {}
+        )
     }
 }

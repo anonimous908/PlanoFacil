@@ -1,7 +1,6 @@
 package com.ztrene.planofacil.ui.editor.planta
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,74 +21,58 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.EditorMode
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
-import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
+import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilThemeDefaults
 import com.ztrene.planofacil.ui.editor.chrome.ArchitecturalGridBackground
 import com.ztrene.planofacil.ui.editor.chrome.BlendedBlueprintImage
 import com.ztrene.planofacil.ui.editor.chrome.EditorBottomAction
-import com.ztrene.planofacil.ui.editor.chrome.EditorMode
-import com.ztrene.planofacil.ui.editor.chrome.EditorNavyBar
 import com.ztrene.planofacil.ui.editor.chrome.EditorScaffold
 
-private val ClearanceFill = PlanoStatusColors.WhatsAppGreen.copy(alpha = 0.15f)
-private val ClearanceStroke = PlanoStatusColors.WhatsAppGreen
-private val ClearancePillBg = PlanoStatusColors.SuccessContainer
-
 @Composable
-fun EditorPlantaScreen(
+internal fun EditorPlantaScreen(
+    onBack: () -> Unit,
+    onSelectMode: (EditorMode) -> Unit,
+    onOpenCatalog: () -> Unit,
+    onOpenEditModule: () -> Unit,
+    onExportPdf: () -> Unit,
     modifier: Modifier = Modifier,
-    projectTitle: String = stringResource(R.string.editor_default_project),
-    projectSubtitle: String = stringResource(R.string.editor_default_subtitle),
-    metricsLabel: String = stringResource(R.string.planta_metrics_default),
-    showClearances: Boolean = false,
-    hasCollision: Boolean = true,
-    onBack: () -> Unit = {},
-    onUndo: () -> Unit = {},
-    onRedo: () -> Unit = {},
-    onSelectMode: (EditorMode) -> Unit = {},
-    onOpenCatalog: () -> Unit = {},
-    onToggleClearances: () -> Unit = {},
-    onInspectCollision: () -> Unit = {},
-    onOpenEditModule: () -> Unit = {},
-    onExportPdf: () -> Unit = {}
+    initialShowClearances: Boolean = false,
+    hasCollision: Boolean = false
 ) {
+    var showClearances by rememberSaveable { mutableStateOf(initialShowClearances) }
+    val extendedColors = PlanoFacilThemeDefaults.extendedColors
     val activeBottomAction = if (showClearances) {
-        EditorBottomAction.HOLGURAS
+        EditorBottomAction.CLEARANCES
     } else {
-        EditorBottomAction.MUROS
+        EditorBottomAction.WALLS
     }
 
     EditorScaffold(
-        selectedMode = EditorMode.PLANTA_2D,
+        selectedMode = EditorMode.PLAN_2D,
         modifier = modifier,
-        projectTitle = projectTitle,
-        projectSubtitle = projectSubtitle,
         selectedBottomAction = activeBottomAction,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         onBack = onBack,
-        onUndo = onUndo,
-        onRedo = onRedo,
         onSelectMode = onSelectMode,
         onBottomAction = { action ->
             when (action) {
-                EditorBottomAction.MUROS -> if (showClearances) onToggleClearances()
-                EditorBottomAction.MODULOS -> onOpenCatalog()
-                EditorBottomAction.HOLGURAS -> onToggleClearances()
-                EditorBottomAction.EXPORTAR -> onExportPdf()
+                EditorBottomAction.WALLS -> showClearances = false
+                EditorBottomAction.MODULES -> onOpenCatalog()
+                EditorBottomAction.CLEARANCES -> showClearances = !showClearances
+                EditorBottomAction.EXPORT -> onExportPdf()
             }
         }
     ) { innerPadding ->
@@ -114,23 +97,23 @@ fun EditorPlantaScreen(
                     shadowElevation = 2.dp
                 ) {
                     Text(
-                        text = metricsLabel,
+                        text = stringResource(R.string.planta_metrics_default),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontFeatureSettings = "tnum"
                         ),
-                        color = EditorNavyBar,
+                        color = MaterialTheme.colorScheme.onPrimaryFixed,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                     )
                 }
 
                 if (hasCollision) {
                     Surface(
-                        onClick = onInspectCollision,
+                        onClick = onOpenEditModule,
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         shape = CircleShape,
-                        color = PlanoStatusColors.CollisionContainer,
-                        border = BorderStroke(1.dp, PlanoStatusColors.CollisionRed),
+                        color = extendedColors.collisionContainer,
+                        border = BorderStroke(1.dp, extendedColors.collision),
                         shadowElevation = 2.dp
                     ) {
                         Row(
@@ -141,29 +124,27 @@ fun EditorPlantaScreen(
                             Icon(
                                 imageVector = Icons.Filled.Warning,
                                 contentDescription = null,
-                                tint = PlanoStatusColors.CollisionRed,
+                                tint = extendedColors.collision,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = stringResource(R.string.editor_collision_fridge),
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = PlanoStatusColors.OnCollisionContainer
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = extendedColors.onCollisionContainer
                             )
                         }
                     }
                 } else if (showClearances) {
                     Surface(
                         shape = CircleShape,
-                        color = ClearancePillBg
+                        color = extendedColors.successContainer
                     ) {
                         Text(
                             text = stringResource(R.string.planta_clearances_active),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = ClearanceStroke,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = extendedColors.success,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         )
                     }
@@ -176,7 +157,7 @@ fun EditorPlantaScreen(
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            onClick = if (hasCollision) onInspectCollision else onOpenEditModule
+                            onClick = onOpenEditModule
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -185,92 +166,8 @@ fun EditorPlantaScreen(
                         contentDescription = stringResource(R.string.planta_preview_cd),
                         modifier = Modifier.fillMaxSize()
                     )
-
-                    if (showClearances || hasCollision) {
-                        PlantaOverlayCanvas(
-                            showClearances = showClearances,
-                            showCollision = hasCollision,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PlantaOverlayCanvas(
-    showClearances: Boolean,
-    showCollision: Boolean,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
-
-        if (showClearances) {
-            val boxW = size.width * 0.24f
-            val boxH = size.height * 0.26f
-            val left = size.width * 0.35f
-            val top = size.height * 0.37f
-
-            drawRoundRect(
-                color = ClearanceFill,
-                topLeft = Offset(left, top),
-                size = Size(boxW, boxH),
-                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
-            )
-            drawRoundRect(
-                color = ClearanceStroke,
-                topLeft = Offset(left, top),
-                size = Size(boxW, boxH),
-                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
-                style = Stroke(width = 1.8.dp.toPx(), pathEffect = dash)
-            )
-        }
-
-        if (showCollision) {
-            val clashLeft = size.width * 0.23f
-            val clashTop = size.height * 0.59f
-            val clashW = size.width * 0.19f
-            val clashH = size.height * 0.12f
-            val corner = CornerRadius(4.dp.toPx(), 4.dp.toPx())
-
-            drawRoundRect(
-                color = PlanoStatusColors.CollisionFill,
-                topLeft = Offset(clashLeft, clashTop),
-                size = Size(clashW, clashH),
-                cornerRadius = corner
-            )
-            clipRect(clashLeft, clashTop, clashLeft + clashW, clashTop + clashH) {
-                val step = 10.dp.toPx()
-                var hx = clashLeft - clashH
-                while (hx < clashLeft + clashW) {
-                    drawLine(
-                        color = PlanoStatusColors.CollisionRed.copy(alpha = 0.55f),
-                        start = Offset(hx, clashTop + clashH),
-                        end = Offset(hx + clashH, clashTop),
-                        strokeWidth = 1.2.dp.toPx()
-                    )
-                    hx += step
-                }
-            }
-            drawRoundRect(
-                color = PlanoStatusColors.CollisionRed,
-                topLeft = Offset(clashLeft, clashTop),
-                size = Size(clashW, clashH),
-                cornerRadius = corner,
-                style = Stroke(width = 2.dp.toPx())
-            )
-            drawArc(
-                color = PlanoStatusColors.CollisionRed,
-                startAngle = -90f,
-                sweepAngle = 90f,
-                useCenter = false,
-                topLeft = Offset(clashLeft + clashW * 0.25f, clashTop - clashH * 0.2f),
-                size = Size(clashW * 0.95f, clashH * 1.15f),
-                style = Stroke(width = 1.8.dp.toPx(), pathEffect = dash)
-            )
         }
     }
 }
@@ -279,6 +176,13 @@ private fun PlantaOverlayCanvas(
 @Composable
 private fun EditorPlantaScreenPreview() {
     PlanoFacilTheme {
-        EditorPlantaScreen()
+        EditorPlantaScreen(
+            hasCollision = true,
+            onBack = {},
+            onSelectMode = {},
+            onOpenCatalog = {},
+            onOpenEditModule = {},
+            onExportPdf = {}
+        )
     }
 }

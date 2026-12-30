@@ -70,6 +70,7 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_account_section">Taller y respaldo</string>
     <string name="settings_workshop_header">Membrete del PDF</string>
+    <string name="settings_workshop_unconfigured">Sin configurar</string>
     <string name="settings_workshop_dialog_title">Datos del taller para el PDF</string>
     <string name="settings_workshop_name_label">Nombre del taller</string>
     <string name="settings_workshop_name_placeholder">Ej. Carpintería Moderna</string>
@@ -109,6 +110,7 @@
     <string name="new_plan_confirm_cd">Confirmar y crear plano</string>
     <string name="new_plan_width_label">Ancho:</string>
     <string name="new_plan_length_label">Largo:</string>
+    <string name="new_plan_measure_placeholder">0</string>
     <string name="new_plan_shape_section">Forma</string>
     <string name="new_plan_shape_rectangular">Rectangular</string>
     <string name="new_plan_shape_l">En L</string>
@@ -116,7 +118,7 @@
     <string name="new_plan_cta">Crear plano 2D</string>
 
     <!-- Editor Chrome -->
-    <string name="editor_default_project">Cocina Sra. López</string>
+    <string name="editor_default_project">Nuevo plano</string>
     <string name="editor_default_subtitle">cm · Piso 1</string>
     <string name="editor_back_projects">Ir a Proyectos</string>
     <string name="editor_undo">Deshacer</string>
@@ -181,6 +183,7 @@
     <string name="catalog_item_custom_dim">A medida</string>
 
     <!-- Editar módulo -->
+    <string name="edit_module_default_title">Editar módulo</string>
     <string name="edit_module_subtitle">Medidas exactas</string>
     <string name="edit_module_door_left">Puerta izq.</string>
     <string name="edit_module_door_right">Puerta der.</string>
@@ -208,7 +211,7 @@
     <string name="pdf_plan_code">Plano #042</string>
     <string name="pdf_status_no_clashes">Sin choques</string>
     <string name="pdf_status_collision">1 choque puerta</string>
-    <string name="pdf_section_planta">PLANTA 2D · COCINA SRA. LÓPEZ</string>
+    <string name="pdf_section_planta">PLANTA 2D</string>
     <string name="pdf_section_planta_meta">320 × 240 cm · 7.68 m²</string>
     <string name="pdf_section_alzado">ALZADO FRONTAL 2D</string>
     <string name="pdf_section_alzado_meta">Vista limpia para cliente</string>

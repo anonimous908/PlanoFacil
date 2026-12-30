@@ -1,7 +1,7 @@
 package com.ztrene.planofacil.ui.editor.chrome
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,65 +34,64 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.EditorMode
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
-import com.ztrene.planofacil.ui.designsystem.theme.PlanoStatusColors
-import kotlin.math.roundToInt
 
-enum class EditorMode {
-    PLANTA_2D,
-    ALZADO_2D,
-    VISTA_3D
+internal enum class EditorBottomAction {
+    WALLS,
+    MODULES,
+    CLEARANCES,
+    EXPORT
 }
 
-enum class EditorBottomAction {
-    MUROS,
-    MODULOS,
-    HOLGURAS,
-    EXPORTAR
+private val BoostWhiteKeyFilter: ColorFilter = run {
+    val scale = 1.1664f
+    val offset = -10.8f
+    ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                scale, 0f, 0f, 0f, offset,
+                0f, scale, 0f, 0f, offset,
+                0f, 0f, scale, 0f, offset,
+                0f, 0f, 0f, 1f, 0f
+            )
+        )
+    )
 }
-
-internal val EditorNavyBar = PlanoStatusColors.NavyBar
 
 @Composable
-fun EditorScaffold(
+internal fun EditorScaffold(
     selectedMode: EditorMode,
+    onBack: () -> Unit,
+    onSelectMode: (EditorMode) -> Unit,
+    onBottomAction: (EditorBottomAction) -> Unit,
     modifier: Modifier = Modifier,
     projectTitle: String = stringResource(R.string.editor_default_project),
     projectSubtitle: String = stringResource(R.string.editor_default_subtitle),
-    selectedBottomAction: EditorBottomAction = EditorBottomAction.MUROS,
+    selectedBottomAction: EditorBottomAction = EditorBottomAction.WALLS,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
-    onBack: () -> Unit = {},
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
-    onSelectMode: (EditorMode) -> Unit = {},
-    onBottomAction: (EditorBottomAction) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
     Scaffold(
@@ -120,16 +119,18 @@ fun EditorScaffold(
 }
 
 @Composable
-fun EditorTopChrome(
+internal fun EditorTopChrome(
     projectTitle: String,
     projectSubtitle: String,
     selectedMode: EditorMode,
+    onBack: () -> Unit,
+    onSelectMode: (EditorMode) -> Unit,
     modifier: Modifier = Modifier,
-    onBack: () -> Unit = {},
     onUndo: () -> Unit = {},
-    onRedo: () -> Unit = {},
-    onSelectMode: (EditorMode) -> Unit = {}
+    onRedo: () -> Unit = {}
 ) {
+    val navyBarColor = MaterialTheme.colorScheme.onPrimaryFixed
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -210,7 +211,7 @@ fun EditorTopChrome(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(EditorNavyBar)
+                .background(navyBarColor)
                 .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
             Row(
@@ -221,20 +222,20 @@ fun EditorTopChrome(
             ) {
                 EditorModeTab(
                     label = stringResource(R.string.editor_mode_planta),
-                    isSelected = selectedMode == EditorMode.PLANTA_2D,
-                    onClick = { onSelectMode(EditorMode.PLANTA_2D) },
+                    isSelected = selectedMode == EditorMode.PLAN_2D,
+                    onClick = { onSelectMode(EditorMode.PLAN_2D) },
                     modifier = Modifier.weight(1f)
                 )
                 EditorModeTab(
                     label = stringResource(R.string.editor_mode_alzado),
-                    isSelected = selectedMode == EditorMode.ALZADO_2D,
-                    onClick = { onSelectMode(EditorMode.ALZADO_2D) },
+                    isSelected = selectedMode == EditorMode.ELEVATION_2D,
+                    onClick = { onSelectMode(EditorMode.ELEVATION_2D) },
                     modifier = Modifier.weight(1f)
                 )
                 EditorModeTab(
                     label = stringResource(R.string.editor_mode_3d),
-                    isSelected = selectedMode == EditorMode.VISTA_3D,
-                    onClick = { onSelectMode(EditorMode.VISTA_3D) },
+                    isSelected = selectedMode == EditorMode.VIEW_3D,
+                    onClick = { onSelectMode(EditorMode.VIEW_3D) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -255,7 +256,7 @@ private fun EditorModeTab(
         Color.Transparent
     }
     val contentColor = if (isSelected) {
-        EditorNavyBar
+        MaterialTheme.colorScheme.onPrimaryFixed
     } else {
         MaterialTheme.colorScheme.primaryFixedDim
     }
@@ -292,10 +293,10 @@ private fun EditorModeTab(
 }
 
 @Composable
-fun EditorBottomBar(
+internal fun EditorBottomBar(
     selectedAction: EditorBottomAction,
-    modifier: Modifier = Modifier,
-    onActionClick: (EditorBottomAction) -> Unit = {}
+    onActionClick: (EditorBottomAction) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
@@ -316,29 +317,29 @@ fun EditorBottomBar(
             EditorBottomNavItem(
                 label = stringResource(R.string.editor_action_walls),
                 icon = Icons.Filled.Edit,
-                isSelected = selectedAction == EditorBottomAction.MUROS,
-                onClick = { onActionClick(EditorBottomAction.MUROS) },
+                isSelected = selectedAction == EditorBottomAction.WALLS,
+                onClick = { onActionClick(EditorBottomAction.WALLS) },
                 modifier = Modifier.weight(1f)
             )
             EditorBottomNavItem(
                 label = stringResource(R.string.editor_action_modules),
                 icon = Icons.AutoMirrored.Filled.List,
-                isSelected = selectedAction == EditorBottomAction.MODULOS,
-                onClick = { onActionClick(EditorBottomAction.MODULOS) },
+                isSelected = selectedAction == EditorBottomAction.MODULES,
+                onClick = { onActionClick(EditorBottomAction.MODULES) },
                 modifier = Modifier.weight(1f)
             )
             EditorBottomNavItem(
                 label = stringResource(R.string.editor_action_clearances),
                 icon = Icons.Filled.Warning,
-                isSelected = selectedAction == EditorBottomAction.HOLGURAS,
-                onClick = { onActionClick(EditorBottomAction.HOLGURAS) },
+                isSelected = selectedAction == EditorBottomAction.CLEARANCES,
+                onClick = { onActionClick(EditorBottomAction.CLEARANCES) },
                 modifier = Modifier.weight(1f)
             )
             EditorBottomNavItem(
                 label = stringResource(R.string.editor_action_export),
                 icon = Icons.Filled.Share,
-                isSelected = selectedAction == EditorBottomAction.EXPORTAR,
-                onClick = { onActionClick(EditorBottomAction.EXPORTAR) },
+                isSelected = selectedAction == EditorBottomAction.EXPORT,
+                onClick = { onActionClick(EditorBottomAction.EXPORT) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -359,7 +360,7 @@ private fun EditorBottomNavItem(
         Color.Transparent
     }
     val iconTint = if (isSelected) {
-        EditorNavyBar
+        MaterialTheme.colorScheme.onPrimaryFixed
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -408,114 +409,33 @@ private fun EditorBottomNavItem(
 }
 
 @Composable
-fun ArchitecturalGridBackground(
+internal fun ArchitecturalGridBackground(
     modifier: Modifier = Modifier
 ) {
-    val baseColor = MaterialTheme.colorScheme.surfaceContainerLowest
-    val minorColor = PlanoStatusColors.BlueprintGridMinor
-    val majorColor = PlanoStatusColors.BlueprintGridMajor
-
-    Canvas(modifier = modifier.background(baseColor)) {
-        val minorStep = 20.dp.toPx()
-        val majorStep = 100.dp.toPx()
-        val strokePx = 0.75.dp.toPx()
-
-        var x = 0f
-        while (x <= size.width) {
-            drawLine(
-                color = minorColor,
-                start = Offset(x, 0f),
-                end = Offset(x, size.height),
-                strokeWidth = strokePx
-            )
-            x += minorStep
-        }
-        var y = 0f
-        while (y <= size.height) {
-            drawLine(
-                color = minorColor,
-                start = Offset(0f, y),
-                end = Offset(size.width, y),
-                strokeWidth = strokePx
-            )
-            y += minorStep
-        }
-
-        var mx = 0f
-        while (mx <= size.width) {
-            drawLine(
-                color = majorColor,
-                start = Offset(mx, 0f),
-                end = Offset(mx, size.height),
-                strokeWidth = strokePx
-            )
-            mx += majorStep
-        }
-        var my = 0f
-        while (my <= size.height) {
-            drawLine(
-                color = majorColor,
-                start = Offset(0f, my),
-                end = Offset(size.width, my),
-                strokeWidth = strokePx
-            )
-            my += majorStep
-        }
-    }
+    Image(
+        painter = painterResource(R.drawable.bg_blueprint_grid),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+    )
 }
 
 @Composable
-fun BlendedBlueprintImage(
+internal fun BlendedBlueprintImage(
     @DrawableRes drawableRes: Int,
     contentDescription: String?,
     modifier: Modifier = Modifier,
     alpha: Float = 1f,
     boostWhiteKeying: Boolean = false
 ) {
-    val bitmap = ImageBitmap.imageResource(id = drawableRes)
-    val whiteKeyFilter = remember(boostWhiteKeying) {
-        if (boostWhiteKeying) {
-            val scale = 1.1664f
-            val offset = -10.8f
-            ColorFilter.colorMatrix(
-                ColorMatrix(
-                    floatArrayOf(
-                        scale, 0f, 0f, 0f, offset,
-                        0f, scale, 0f, 0f, offset,
-                        0f, 0f, scale, 0f, offset,
-                        0f, 0f, 0f, 1f, 0f
-                    )
-                )
-            )
-        } else {
-            null
-        }
-    }
-    Canvas(
-        modifier = modifier.semantics {
-            if (contentDescription != null) {
-                this.contentDescription = contentDescription
-                this.role = Role.Image
-            }
-        }
-    ) {
-        val srcW = bitmap.width.toFloat().coerceAtLeast(1f)
-        val srcH = bitmap.height.toFloat().coerceAtLeast(1f)
-        val scale = minOf(size.width / srcW, size.height / srcH)
-        val dstW = (srcW * scale).roundToInt().coerceAtLeast(1)
-        val dstH = (srcH * scale).roundToInt().coerceAtLeast(1)
-        val offsetX = ((size.width - dstW) / 2f).roundToInt()
-        val offsetY = ((size.height - dstH) / 2f).roundToInt()
-        drawImage(
-            image = bitmap,
-            dstOffset = IntOffset(offsetX, offsetY),
-            dstSize = IntSize(dstW, dstH),
-            alpha = alpha,
-            colorFilter = whiteKeyFilter,
-            blendMode = BlendMode.Multiply,
-            filterQuality = FilterQuality.High
-        )
-    }
+    Image(
+        painter = painterResource(drawableRes),
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Fit,
+        alpha = alpha,
+        colorFilter = if (boostWhiteKeying) BoostWhiteKeyFilter else null,
+        modifier = modifier
+    )
 }
 
 @Preview(showBackground = true)
@@ -524,11 +444,16 @@ private fun EditorChromePreview() {
     PlanoFacilTheme {
         Column {
             EditorTopChrome(
-                projectTitle = "Cocina Sra. López",
+                projectTitle = "Nuevo plano",
                 projectSubtitle = "cm · Piso 1",
-                selectedMode = EditorMode.PLANTA_2D
+                selectedMode = EditorMode.PLAN_2D,
+                onBack = {},
+                onSelectMode = {}
             )
-            EditorBottomBar(selectedAction = EditorBottomAction.MUROS)
+            EditorBottomBar(
+                selectedAction = EditorBottomAction.WALLS,
+                onActionClick = {}
+            )
         }
     }
 }

@@ -32,8 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,8 +39,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,12 +56,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.BuildConfig
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.HomeTab
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 import java.util.Locale
-import kotlinx.coroutines.launch
 
-private val WHITESPACE_REGEX = Regex("\\s+")
+private val AppearanceModeRes = listOf(
+    R.string.settings_appearance_light,
+    R.string.settings_appearance_dark,
+    R.string.settings_appearance_system
+)
 
 private enum class SettingsDialogType {
     NONE,
@@ -76,42 +76,32 @@ private enum class SettingsDialogType {
 }
 
 @Composable
-fun AjustesScreen(
-    workshopName: String = stringResource(R.string.pdf_company_name),
-    workshopContact: String = stringResource(R.string.pdf_company_contact),
-    onUpdateWorkshopHeader: (name: String, contact: String) -> Unit = { _, _ -> },
-    onSelectTab: (Int) -> Unit = {}
+internal fun AjustesScreen(
+    onSelectTab: (HomeTab) -> Unit,
+    modifier: Modifier = Modifier,
+    appVersion: String = BuildConfig.VERSION_NAME
 ) {
-    val appearanceModes = listOf(
-        R.string.settings_appearance_light,
-        R.string.settings_appearance_dark,
-        R.string.settings_appearance_system
-    )
-    val supportedLanguages = listOf(
-        R.string.settings_language_spanish,
-        R.string.settings_language_english
-    )
     var appearanceIndex by rememberSaveable { mutableIntStateOf(0) }
-    var languageIndex by rememberSaveable { mutableIntStateOf(0) }
     var activeDialogName by rememberSaveable { mutableStateOf(SettingsDialogType.NONE.name) }
-    val activeDialog = SettingsDialogType.valueOf(activeDialogName)
-    var draftWorkshopName by rememberSaveable { mutableStateOf(workshopName) }
-    var draftWorkshopContact by rememberSaveable { mutableStateOf(workshopContact) }
+    val activeDialog = SettingsDialogType.entries.firstOrNull {
+        it.name == activeDialogName
+    } ?: SettingsDialogType.NONE
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
-    val defaultWorkshopName = stringResource(R.string.pdf_company_name)
-    val workshopSavedMessage = stringResource(R.string.settings_workshop_saved_snackbar)
-    val backupSavedMessage = stringResource(R.string.settings_local_backup_saved)
-    val playStoreSoonMessage = stringResource(R.string.settings_rate_app_snackbar)
-    val reportPreparedMessage = stringResource(R.string.settings_report_sent_snackbar)
-    val versionDisplay = "v${BuildConfig.VERSION_NAME}"
+    var workshopName by rememberSaveable { mutableStateOf("") }
+    var workshopContact by rememberSaveable { mutableStateOf("") }
+    val versionDisplay = "v$appVersion"
+    val workshopTrailing = workshopName.ifEmpty {
+        stringResource(R.string.settings_workshop_unconfigured)
+    }
 
     Scaffold(
+        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            HomeBottomBar(selectedTab = 2, onSelectTab = onSelectTab)
+            HomeBottomBar(
+                selectedTab = HomeTab.SETTINGS,
+                onSelectTab = onSelectTab
+            )
         }
     ) { innerPadding ->
         LazyColumn(
@@ -138,22 +128,14 @@ fun AjustesScreen(
                     SettingsRow(
                         icon = Icons.Outlined.Build,
                         title = stringResource(R.string.settings_workshop_header),
-                        trailingValue = workshopName,
-                        onClick = {
-                            draftWorkshopName = workshopName
-                            draftWorkshopContact = workshopContact
-                            activeDialogName = SettingsDialogType.WORKSHOP_HEADER.name
-                        }
+                        trailingValue = workshopTrailing,
+                        onClick = { activeDialogName = SettingsDialogType.WORKSHOP_HEADER.name }
                     )
                     SettingsInsetDivider()
                     SettingsRow(
                         icon = Icons.Outlined.Refresh,
                         title = stringResource(R.string.settings_local_backup),
-                        onClick = {
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar(backupSavedMessage)
-                            }
-                        }
+                        onClick = {}
                     )
                 }
             }
@@ -163,19 +145,15 @@ fun AjustesScreen(
                     SettingsRow(
                         icon = Icons.Outlined.Edit,
                         title = stringResource(R.string.settings_appearance),
-                        trailingValue = stringResource(appearanceModes[appearanceIndex]),
-                        onClick = {
-                            appearanceIndex = (appearanceIndex + 1) % appearanceModes.size
-                        }
+                        trailingValue = stringResource(AppearanceModeRes[appearanceIndex]),
+                        onClick = { appearanceIndex = (appearanceIndex + 1) % AppearanceModeRes.size }
                     )
                     SettingsInsetDivider()
                     SettingsRow(
                         icon = Icons.Outlined.Settings,
                         title = stringResource(R.string.settings_language),
-                        trailingValue = stringResource(supportedLanguages[languageIndex]),
-                        onClick = {
-                            languageIndex = (languageIndex + 1) % supportedLanguages.size
-                        }
+                        trailingValue = stringResource(R.string.settings_language_spanish),
+                        onClick = {}
                     )
                 }
             }
@@ -198,11 +176,7 @@ fun AjustesScreen(
                         icon = Icons.Outlined.ThumbUp,
                         title = stringResource(R.string.settings_rate_app),
                         trailingValue = stringResource(R.string.settings_coming_soon),
-                        onClick = {
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar(playStoreSoonMessage)
-                            }
-                        }
+                        onClick = {}
                     )
                 }
             }
@@ -228,145 +202,38 @@ fun AjustesScreen(
 
     when (activeDialog) {
         SettingsDialogType.WORKSHOP_HEADER -> {
-            val previewName = draftWorkshopName.trim()
-                .replace(WHITESPACE_REGEX, " ")
-                .ifBlank { defaultWorkshopName.trim() }
-            val previewContact = draftWorkshopContact.trim().replace(WHITESPACE_REGEX, " ")
-
-            AlertDialog(
-                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
-                title = { Text(text = stringResource(R.string.settings_workshop_dialog_title)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(1.dp)
-                            ) {
-                                Text(
-                                    text = previewName.uppercase(Locale.getDefault()),
-                                    style = MaterialTheme.typography.labelLarge.copy(
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                if (previewContact.isNotEmpty()) {
-                                    Text(
-                                        text = previewContact,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-
-                        OutlinedTextField(
-                            value = draftWorkshopName,
-                            onValueChange = { draftWorkshopName = it },
-                            label = { Text(text = stringResource(R.string.settings_workshop_name_label)) },
-                            placeholder = { Text(text = stringResource(R.string.settings_workshop_name_placeholder)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-
-                        OutlinedTextField(
-                            value = draftWorkshopContact,
-                            onValueChange = { draftWorkshopContact = it },
-                            label = { Text(text = stringResource(R.string.settings_workshop_contact_label)) },
-                            placeholder = { Text(text = stringResource(R.string.settings_workshop_contact_placeholder)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { activeDialogName = SettingsDialogType.NONE.name },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = stringResource(R.string.settings_workshop_cancel))
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            onUpdateWorkshopHeader(previewName, previewContact)
-                            activeDialogName = SettingsDialogType.NONE.name
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar(workshopSavedMessage)
-                            }
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Text(text = stringResource(R.string.settings_workshop_save))
-                    }
+            WorkshopHeaderDialog(
+                initialName = workshopName,
+                initialContact = workshopContact,
+                onDismiss = { activeDialogName = SettingsDialogType.NONE.name },
+                onSave = { name, contact ->
+                    workshopName = name
+                    workshopContact = contact
+                    activeDialogName = SettingsDialogType.NONE.name
                 }
             )
         }
 
         SettingsDialogType.FAQ -> {
-            AlertDialog(
-                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
-                title = { Text(text = stringResource(R.string.settings_faq)) },
-                text = { Text(text = stringResource(R.string.settings_faq_body)) },
-                confirmButton = {
-                    TextButton(onClick = { activeDialogName = SettingsDialogType.NONE.name }) {
-                        Text(text = stringResource(R.string.settings_dialog_close))
-                    }
-                }
+            InfoAlertDialog(
+                title = stringResource(R.string.settings_faq),
+                body = stringResource(R.string.settings_faq_body),
+                onDismiss = { activeDialogName = SettingsDialogType.NONE.name }
             )
         }
 
         SettingsDialogType.REPORT_ISSUE -> {
-            AlertDialog(
-                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
-                title = { Text(text = stringResource(R.string.settings_report_bug)) },
-                text = {
-                    Text(
-                        text = stringResource(R.string.settings_report_body, versionDisplay)
-                    )
-                },
-                dismissButton = {
-                    TextButton(onClick = { activeDialogName = SettingsDialogType.NONE.name }) {
-                        Text(text = stringResource(R.string.settings_dialog_close))
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            activeDialogName = SettingsDialogType.NONE.name
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar(reportPreparedMessage)
-                            }
-                        }
-                    ) {
-                        Text(text = stringResource(R.string.settings_report_confirm))
-                    }
-                }
+            ReportIssueDialog(
+                versionDisplay = versionDisplay,
+                onDismiss = { activeDialogName = SettingsDialogType.NONE.name }
             )
         }
 
         SettingsDialogType.PRIVACY -> {
-            AlertDialog(
-                onDismissRequest = { activeDialogName = SettingsDialogType.NONE.name },
-                title = { Text(text = stringResource(R.string.settings_privacy_policy)) },
-                text = { Text(text = stringResource(R.string.settings_privacy_body)) },
-                confirmButton = {
-                    TextButton(onClick = { activeDialogName = SettingsDialogType.NONE.name }) {
-                        Text(text = stringResource(R.string.settings_dialog_close))
-                    }
-                }
+            InfoAlertDialog(
+                title = stringResource(R.string.settings_privacy_policy),
+                body = stringResource(R.string.settings_privacy_body),
+                onDismiss = { activeDialogName = SettingsDialogType.NONE.name }
             )
         }
 
@@ -375,11 +242,143 @@ fun AjustesScreen(
 }
 
 @Composable
+private fun WorkshopHeaderDialog(
+    initialName: String,
+    initialContact: String,
+    onDismiss: () -> Unit,
+    onSave: (name: String, contact: String) -> Unit
+) {
+    var draftName by rememberSaveable(initialName) { mutableStateOf(initialName) }
+    var draftContact by rememberSaveable(initialContact) { mutableStateOf(initialContact) }
+    val previewTitle = draftName.ifBlank {
+        stringResource(R.string.settings_workshop_unconfigured)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.settings_workshop_dialog_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
+                        Text(
+                            text = previewTitle.uppercase(Locale.getDefault()),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (draftContact.isNotBlank()) {
+                            Text(
+                                text = draftContact,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = draftName,
+                    onValueChange = { draftName = it },
+                    label = { Text(text = stringResource(R.string.settings_workshop_name_label)) },
+                    placeholder = { Text(text = stringResource(R.string.settings_workshop_name_placeholder)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = draftContact,
+                    onValueChange = { draftContact = it },
+                    label = { Text(text = stringResource(R.string.settings_workshop_contact_label)) },
+                    placeholder = { Text(text = stringResource(R.string.settings_workshop_contact_placeholder)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(text = stringResource(R.string.settings_workshop_cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSave(draftName, draftContact) },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(text = stringResource(R.string.settings_workshop_save))
+            }
+        }
+    )
+}
+
+@Composable
+private fun ReportIssueDialog(
+    versionDisplay: String,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.settings_report_bug)) },
+        text = { Text(text = stringResource(R.string.settings_report_body, versionDisplay)) },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.settings_dialog_close))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.settings_report_confirm))
+            }
+        }
+    )
+}
+
+@Composable
+private fun InfoAlertDialog(
+    title: String,
+    body: String,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = title) },
+        text = { Text(text = body) },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.settings_dialog_close))
+            }
+        }
+    )
+}
+
+@Composable
 private fun SettingsSection(
     title: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall.copy(
@@ -399,11 +398,12 @@ private fun SettingsSection(
 private fun SettingsRow(
     icon: ImageVector,
     title: String,
-    trailingValue: String? = null,
-    onClick: (() -> Unit)?
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    trailingValue: String? = null
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 54.dp)
             .then(
@@ -425,7 +425,8 @@ private fun SettingsRow(
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -438,7 +439,8 @@ private fun SettingsRow(
             if (trailingValue != null) {
                 Text(
                     text = trailingValue,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -458,9 +460,9 @@ private fun SettingsRow(
 }
 
 @Composable
-private fun SettingsInsetDivider() {
+private fun SettingsInsetDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
-        modifier = Modifier.padding(start = 38.dp),
+        modifier = modifier.padding(start = 38.dp),
         thickness = 1.dp,
         color = MaterialTheme.colorScheme.surfaceContainer
     )
@@ -487,6 +489,6 @@ private fun SettingsInsetDivider() {
 @Composable
 private fun AjustesPreview() {
     PlanoFacilTheme {
-        AjustesScreen()
+        AjustesScreen(onSelectTab = {})
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -42,27 +41,27 @@ import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
-@Composable
-fun UsuarioNuevoScreen(
-    modifier: Modifier = Modifier,
-    onGetStarted: () -> Unit = {}
-) {
-    // Ajuste equivalente a brightness(1.06) + contrast(1.06) para integrar el fondo de la ilustración sobre blanco puro.
-    val framelessFilter = remember {
-        val scale = 1.1236f
-        val offset = -8.11f
-        ColorFilter.colorMatrix(
-            ColorMatrix(
-                floatArrayOf(
-                    scale, 0f, 0f, 0f, offset,
-                    0f, scale, 0f, 0f, offset,
-                    0f, 0f, scale, 0f, offset,
-                    0f, 0f, 0f, 1f, 0f
-                )
+// Ajuste equivalente a brightness(1.06) + contrast(1.06) para integrar el fondo de la ilustración sobre blanco puro.
+private val FramelessIllustrationFilter: ColorFilter = run {
+    val scale = 1.1236f
+    val offset = -8.11f
+    ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                scale, 0f, 0f, 0f, offset,
+                0f, scale, 0f, 0f, offset,
+                0f, 0f, scale, 0f, offset,
+                0f, 0f, 0f, 1f, 0f
             )
         )
-    }
+    )
+}
 
+@Composable
+internal fun UsuarioNuevoScreen(
+    onGetStarted: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -91,7 +90,7 @@ fun UsuarioNuevoScreen(
                         painter = painterResource(R.drawable.preview_vista_3d),
                         contentDescription = stringResource(R.string.onboarding_illustration_desc),
                         contentScale = ContentScale.Fit,
-                        colorFilter = framelessFilter,
+                        colorFilter = FramelessIllustrationFilter,
                         modifier = Modifier
                             .sizeIn(maxWidth = 320.dp, maxHeight = 300.dp)
                             .fillMaxWidth()
@@ -126,10 +125,6 @@ fun UsuarioNuevoScreen(
             Button(
                 onClick = onGetStarted,
                 shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
                 elevation = ButtonDefaults.buttonElevation(
                     defaultElevation = 4.dp,
                     pressedElevation = 2.dp
@@ -141,7 +136,8 @@ fun UsuarioNuevoScreen(
             ) {
                 Text(
                     text = stringResource(R.string.onboarding_cta),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
@@ -169,6 +165,6 @@ fun UsuarioNuevoScreen(
 @Composable
 private fun UsuarioNuevoPreview() {
     PlanoFacilTheme {
-        UsuarioNuevoScreen()
+        UsuarioNuevoScreen(onGetStarted = {})
     }
 }

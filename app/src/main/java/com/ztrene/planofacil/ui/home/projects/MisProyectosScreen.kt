@@ -1,15 +1,14 @@
 package com.ztrene.planofacil.ui.home.projects
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,8 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -33,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,8 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,57 +53,61 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.model.HomeTab
 import com.ztrene.planofacil.ui.designsystem.component.HomeBottomBar
-import com.ztrene.planofacil.ui.designsystem.component.RoomPlanThumbnail2D
-import com.ztrene.planofacil.ui.designsystem.component.RoomThumbType
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
 
 private data class ProjectItem(
     val id: String,
     @param:StringRes val titleRes: Int,
     @param:StringRes val metaRes: Int,
-    val thumbType: RoomThumbType
+    @param:DrawableRes val previewRes: Int
 )
 
 private val GridProjects = listOf(
     ProjectItem(
-        id = "recamara-principal",
-        titleRes = R.string.project_bedroom_title,
-        metaRes = R.string.project_bedroom_meta,
-        thumbType = RoomThumbType.BEDROOM_3X3
+        id = "bedroom",
+        titleRes = R.string.demo_project_bedroom_title,
+        metaRes = R.string.demo_project_bedroom_meta,
+        previewRes = R.drawable.thumb_bedroom_3x3
     ),
     ProjectItem(
-        id = "casa-2-pisos",
-        titleRes = R.string.project_house_title,
-        metaRes = R.string.project_house_meta,
-        thumbType = RoomThumbType.HOUSE_2F
+        id = "house-2f",
+        titleRes = R.string.demo_project_house_title,
+        metaRes = R.string.demo_project_house_meta,
+        previewRes = R.drawable.thumb_house_2f
     ),
     ProjectItem(
-        id = "bano-visitas",
-        titleRes = R.string.project_bath_title,
-        metaRes = R.string.project_bath_meta,
-        thumbType = RoomThumbType.BATH_FULL
+        id = "bath",
+        titleRes = R.string.demo_project_bath_title,
+        metaRes = R.string.demo_project_bath_meta,
+        previewRes = R.drawable.thumb_bath_full
     ),
     ProjectItem(
-        id = "estudio-en-casa",
-        titleRes = R.string.project_study_title,
-        metaRes = R.string.project_study_meta,
-        thumbType = RoomThumbType.STUDY_HOME
+        id = "study",
+        titleRes = R.string.demo_project_study_title,
+        metaRes = R.string.demo_project_study_meta,
+        previewRes = R.drawable.thumb_study_home
     )
 )
 
 @Composable
-fun MisProyectosScreen(
-    onOpenProject: (String) -> Unit = {},
-    onNewPlan: () -> Unit = {},
-    onSelectTab: (Int) -> Unit = {}
+internal fun MisProyectosScreen(
+    onOpenProject: () -> Unit,
+    onNewPlan: () -> Unit,
+    onSelectTab: (HomeTab) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val recentTitle = stringResource(R.string.project_recent_title)
+    val recentTitle = stringResource(R.string.demo_project_recent_title)
 
     Scaffold(
+        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         bottomBar = {
-            HomeBottomBar(selectedTab = 0, onSelectTab = onSelectTab)
+            HomeBottomBar(
+                selectedTab = HomeTab.PROJECTS,
+                onSelectTab = onSelectTab
+            )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -121,20 +125,23 @@ fun MisProyectosScreen(
                 text = {
                     Text(
                         text = stringResource(R.string.projects_new_fab),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             )
         }
     ) { innerPadding ->
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 96.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
-            item(key = "header") {
+            item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = stringResource(R.string.projects_title),
                     style = MaterialTheme.typography.headlineLarge.copy(
@@ -146,7 +153,7 @@ fun MisProyectosScreen(
                 )
             }
 
-            item(key = "recent_section") {
+            item(key = "recent_section", span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         text = stringResource(R.string.projects_section_recent),
@@ -158,15 +165,15 @@ fun MisProyectosScreen(
                         modifier = Modifier.semantics { heading() }
                     )
                     RecentProjectCollageCard(
-                        projectId = "cocina-sra-lopez",
+                        projectId = "recent",
                         title = recentTitle,
-                        meta = stringResource(R.string.project_recent_meta),
-                        onOpen = { onOpenProject(recentTitle) }
+                        meta = stringResource(R.string.demo_project_recent_meta),
+                        onOpen = onOpenProject
                     )
                 }
             }
 
-            item(key = "all_section_heading") {
+            item(key = "all_section_heading", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     text = stringResource(R.string.projects_section_all),
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -178,24 +185,11 @@ fun MisProyectosScreen(
                 )
             }
 
-            val rows = GridProjects.chunked(2)
-            items(rows.size, key = { index -> "grid_row_$index" }) { rowIndex ->
-                val pair = rows[rowIndex]
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    pair.forEach { project ->
-                        ProjectGridItem(
-                            project = project,
-                            onOpen = { resolvedTitle -> onOpenProject(resolvedTitle) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    if (pair.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
+            items(items = GridProjects, key = { it.id }) { project ->
+                ProjectGridItem(
+                    project = project,
+                    onOpen = onOpenProject
+                )
             }
         }
     }
@@ -206,14 +200,12 @@ private fun RecentProjectCollageCard(
     projectId: String,
     title: String,
     meta: String,
-    onOpen: () -> Unit
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onOpen)
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Surface(
+            onClick = onOpen,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(176.dp),
@@ -237,11 +229,9 @@ private fun RecentProjectCollageCard(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                Spacer(
-                    modifier = Modifier
-                        .width(2.dp)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                VerticalDivider(
+                    thickness = 2.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                 )
                 Box(
                     modifier = Modifier
@@ -273,36 +263,36 @@ private fun RecentProjectCollageCard(
 @Composable
 private fun ProjectGridItem(
     project: ProjectItem,
-    onOpen: (String) -> Unit,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val title = stringResource(project.titleRes)
     val meta = stringResource(project.metaRes)
-    val previewCd = stringResource(R.string.projects_preview_plan_cd, title)
 
-    Column(
-        modifier = modifier.clickable(role = Role.Button, onClick = { onOpen(title) })
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Surface(
+            onClick = onOpen,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f),
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
             shadowElevation = 2.dp
         ) {
-            RoomPlanThumbnail2D(
-                roomType = project.thumbType,
+            Image(
+                painter = painterResource(project.previewRes),
+                contentDescription = stringResource(R.string.projects_preview_plan_cd, title),
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .semantics { contentDescription = previewCd }
+                    .padding(6.dp)
             )
         }
 
         ProjectMetaFooter(
             title = title,
             meta = meta,
-            onOpen = { onOpen(title) },
+            onOpen = onOpen,
             keyTag = project.id
         )
     }
@@ -313,12 +303,13 @@ private fun ProjectMetaFooter(
     title: String,
     meta: String,
     onOpen: () -> Unit,
-    keyTag: String
+    keyTag: String,
+    modifier: Modifier = Modifier
 ) {
     var menuExpanded by remember(keyTag) { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(top = 8.dp, start = 2.dp)
     ) {
@@ -362,10 +353,7 @@ private fun ProjectMetaFooter(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.projects_action_duplicate)) },
-                        onClick = {
-                            menuExpanded = false
-                            onOpen()
-                        }
+                        onClick = { menuExpanded = false }
                     )
                 }
             }
@@ -395,6 +383,10 @@ private fun ProjectMetaFooter(
 @Composable
 private fun MisProyectosPreview() {
     PlanoFacilTheme {
-        MisProyectosScreen()
+        MisProyectosScreen(
+            onOpenProject = {},
+            onNewPlan = {},
+            onSelectTab = {}
+        )
     }
 }
