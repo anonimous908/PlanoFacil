@@ -56,13 +56,11 @@ private val PlanoLightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun PlanoFacilTheme(
+internal fun PlanoFacilTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
         colorScheme = PlanoLightColorScheme,
-        shapes = PlanoShapes,
-        typography = Typography,
         content = content
     )
 }
