@@ -49,8 +49,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ztrene.planofacil.R
+import com.ztrene.planofacil.ui.designsystem.theme.PlanoExtendedColors
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
-import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilThemeDefaults
 import java.util.Locale
 
 @Composable
@@ -65,7 +65,7 @@ internal fun VistaPreviaPdfScreen(
     onSendWhatsApp: () -> Unit = {}
 ) {
     val colors = MaterialTheme.colorScheme
-    val extendedColors = PlanoFacilThemeDefaults.extendedColors
+    val extendedColors = PlanoExtendedColors
     val deskBackground = colors.surfaceContainerHigh
 
     val headerTitle = workshopName.ifBlank {

@@ -34,8 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ztrene.planofacil.R
 import com.ztrene.planofacil.model.EditorMode
+import com.ztrene.planofacil.ui.designsystem.theme.PlanoExtendedColors
 import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilTheme
-import com.ztrene.planofacil.ui.designsystem.theme.PlanoFacilThemeDefaults
 import com.ztrene.planofacil.ui.editor.chrome.ArchitecturalGridBackground
 import com.ztrene.planofacil.ui.editor.chrome.BlendedBlueprintImage
 import com.ztrene.planofacil.ui.editor.chrome.EditorBottomAction
@@ -53,7 +53,7 @@ internal fun EditorPlantaScreen(
     hasCollision: Boolean = false
 ) {
     var showClearances by rememberSaveable { mutableStateOf(initialShowClearances) }
-    val extendedColors = PlanoFacilThemeDefaults.extendedColors
+    val extendedColors = PlanoExtendedColors
     val activeBottomAction = if (showClearances) {
         EditorBottomAction.CLEARANCES
     } else {

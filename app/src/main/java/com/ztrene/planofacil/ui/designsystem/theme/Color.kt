@@ -2,7 +2,7 @@ package com.ztrene.planofacil.ui.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Esquema de color claro Material 3 generado a partir del seed #1D4ED8.
+// Colores Material 3 (esquema claro generado a partir del seed #1D4ED8).
 internal val PlanoLightPrimary = Color(0xFF0037B0)
 internal val PlanoLightOnPrimary = Color(0xFFFFFFFF)
 internal val PlanoLightPrimaryContainer = Color(0xFF1D4ED8)
@@ -56,3 +56,14 @@ internal val PlanoLightOnErrorContainer = Color(0xFF93000A)
 internal val PlanoLightOutline = Color(0xFF747686)
 internal val PlanoLightOutlineVariant = Color(0xFFC4C5D7)
 internal val PlanoLightScrim = Color(0xFF000000)
+
+// Colores personalizados (tokens semánticos complementarios a Material 3).
+internal object PlanoExtendedColors {
+    val success = Color(0xFF15803D)
+    val successContainer = Color(0xFFE8F7EE)
+    val onSuccessContainer = Color(0xFF14532D)
+    val whatsAppBrand = Color(0xFF15803D)
+    val collision = Color(0xFFDC2626)
+    val collisionContainer = Color(0xFFFEE2E2)
+    val onCollisionContainer = Color(0xFF991B1B)
+}
